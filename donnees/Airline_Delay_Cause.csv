@@ -1,4 +1,146 @@
 year,month,airport,airport_name,arr_flights,arr_del15,carrier_ct,late_aircraft_ct,nas_ct,weather_ct,arr_delay
+2026,10,ABE,"Allentown/Bethlehem/Easton, PA: Lehigh Valley International",29.0,6.0,2.55,2.81,0.64,0.0,375.0
+2026,10,ABQ,"Albuquerque, NM: Albuquerque International Sunport",141.0,9.0,5.02,2.61,1.37,0.0,319.0
+2026,10,AGS,"Augusta, GA: Augusta Regional at Bush Field",26.0,4.0,4.0,0.0,0.0,0.0,162.0
+2026,10,ALB,"Albany, NY: Albany International",119.0,15.0,8.77,5.19,1.04,0.0,910.0
+2026,10,ANC,"Anchorage, AK: Ted Stevens Anchorage International",190.0,30.0,12.14,4.95,11.94,0.98,1988.0
+2026,10,ATL,"Atlanta, GA: Hartsfield-Jackson Atlanta International",21299.0,2079.0,825.3,730.61,483.41,37.7,149691.0
+2026,10,ATW,"Appleton, WI: Appleton International",31.0,3.0,2.0,1.0,0.0,0.0,72.0
+2026,10,AUS,"Austin, TX: Austin - Bergstrom International",1222.0,266.0,57.51,62.35,143.62,2.52,14852.0
+2026,10,AVL,"Asheville, NC: Asheville Regional",208.0,20.0,12.41,4.4,2.22,0.97,1010.0
+2026,10,BDL,"Hartford, CT: Bradley International",404.0,32.0,21.46,6.45,3.09,1.0,1478.0
+2026,10,BGR,"Bangor, ME: Bangor International",9.0,1.0,0.47,0.0,0.53,0.0,19.0
+2026,10,BHM,"Birmingham, AL: Birmingham-Shuttlesworth International",345.0,37.0,24.59,8.96,3.45,0.0,1719.0
+2026,10,BIL,"Billings, MT: Billings Logan International",62.0,10.0,5.81,3.66,0.53,0.0,909.0
+2026,10,BIS,"Bismarck/Mandan, ND: Bismarck Municipal",31.0,8.0,6.56,0.35,0.16,0.94,623.0
+2026,10,BNA,"Nashville, TN: Nashville International",864.0,125.0,63.55,37.53,22.92,1.0,6645.0
+2026,10,BOI,"Boise, ID: Boise Air Terminal",231.0,16.0,9.84,3.39,1.77,1.0,986.0
+2026,10,BOS,"Boston, MA: Logan International",2513.0,674.0,107.83,167.15,393.52,4.5,44379.0
+2026,10,BTR,"Baton Rouge, LA: Baton Rouge Metropolitan/Ryan Field",88.0,12.0,7.01,4.93,0.06,0.0,557.0
+2026,10,BTV,"Burlington, VT: Patrick Leahy Burlington International",34.0,5.0,2.0,2.5,0.5,0.0,135.0
+2026,10,BUF,"Buffalo, NY: Buffalo Niagara International",152.0,25.0,13.39,4.15,7.46,0.0,920.0
+2026,10,BUR,"Burbank, CA: Bob Hope",92.0,13.0,7.27,2.73,3.0,0.0,498.0
+2026,10,BWI,"Baltimore, MD: Baltimore/Washington International Thurgood Marshall",489.0,66.0,32.34,6.89,25.77,1.0,2530.0
+2026,10,BZN,"Bozeman, MT: Bozeman Yellowstone International",159.0,18.0,6.87,2.44,8.68,0.0,671.0
+2026,10,CAE,"Columbia, SC: Columbia Metropolitan",195.0,20.0,11.74,6.4,1.86,0.0,987.0
+2026,10,CHA,"Chattanooga, TN: Lovell Field",176.0,22.0,14.92,3.58,2.5,1.0,1188.0
+2026,10,CHO,"Charlottesville, VA: Charlottesville Albemarle",48.0,4.0,2.6,0.4,1.0,0.0,151.0
+2026,10,CHS,"Charleston, SC: Charleston AFB/International",402.0,51.0,20.72,9.6,20.68,0.0,1722.0
+2026,10,CID,"Cedar Rapids/Iowa City, IA: The Eastern Iowa",31.0,3.0,2.89,0.0,0.11,0.0,184.0
+2026,10,CLE,"Cleveland, OH: Cleveland-Hopkins International",320.0,43.0,26.49,10.89,5.62,0.0,1950.0
+2026,10,CLT,"Charlotte, NC: Charlotte Douglas International",473.0,57.0,23.12,12.51,20.37,1.0,2579.0
+2026,10,CMH,"Columbus, OH: John Glenn Columbus International",310.0,29.0,17.55,8.33,2.12,1.0,1419.0
+2026,10,COS,"Colorado Springs, CO: City of Colorado Springs Municipal",60.0,3.0,3.0,0.0,0.0,0.0,54.0
+2026,10,CVG,"Cincinnati, OH: Cincinnati/Northern Kentucky International",625.0,60.0,25.54,25.42,8.25,0.8,3402.0
+2026,10,DAB,"Daytona Beach, FL: Daytona Beach International",123.0,8.0,6.37,0.2,1.43,0.0,227.0
+2026,10,DAL,"Dallas, TX: Dallas Love Field",140.0,22.0,12.86,4.43,4.72,0.0,1504.0
+2026,10,DAY,"Dayton, OH: James M Cox/Dayton International",119.0,11.0,4.32,5.12,0.6,0.96,446.0
+2026,10,DCA,"Washington, DC: Ronald Reagan Washington National",885.0,144.0,53.17,30.21,58.62,2.0,8672.0
+2026,10,DEN,"Denver, CO: Denver International",1002.0,185.0,75.93,29.48,77.63,1.96,9017.0
+2026,10,DFW,"Dallas/Fort Worth, TX: Dallas/Fort Worth International",990.0,209.0,78.12,45.26,84.62,1.0,12646.0
+2026,10,DJT,"West Palm Beach/Palm Beach, FL: Donald J Trump International",535.0,86.0,42.64,16.68,26.68,0.0,3986.0
+2026,10,DSM,"Des Moines, IA: Des Moines International",119.0,16.0,7.64,7.0,1.36,0.0,739.0
+2026,10,DTW,"Detroit, MI: Detroit Metro Wayne County",5518.0,579.0,226.89,238.89,107.1,5.13,41263.0
+2026,10,ECP,"Panama City, FL: Northwest Florida Beaches International",203.0,16.0,9.24,2.34,3.42,1.0,1327.0
+2026,10,ELP,"El Paso, TX: El Paso International",60.0,8.0,5.34,2.38,0.28,0.0,486.0
+2026,10,EWR,"Newark, NJ: Newark Liberty International",589.0,86.0,34.12,9.76,42.12,0.0,3943.0
+2026,10,EYW,"Key West, FL: Key West International",123.0,8.0,4.35,1.42,2.23,0.0,277.0
+2026,10,FAI,"Fairbanks, AK: Fairbanks International",36.0,7.0,2.05,1.88,3.07,0.0,287.0
+2026,10,FAR,"Fargo, ND: Hector International",62.0,7.0,2.74,2.99,1.27,0.0,337.0
+2026,10,FCA,"Kalispell, MT: Glacier Park International",98.0,11.0,7.16,2.15,1.69,0.0,594.0
+2026,10,FLL,"Fort Lauderdale, FL: Fort Lauderdale-Hollywood International",1101.0,169.0,76.69,40.82,49.9,0.59,8154.0
+2026,10,FSD,"Sioux Falls, SD: Joe Foss Field",62.0,5.0,2.31,2.0,0.69,0.0,201.0
+2026,10,GEG,"Spokane, WA: Spokane International",248.0,33.0,20.66,6.42,5.31,0.0,1724.0
+2026,10,GNV,"Gainesville, FL: Gainesville Regional",150.0,22.0,14.68,3.32,2.01,1.98,1005.0
+2026,10,GPT,"Gulfport/Biloxi, MS: Gulfport-Biloxi International",119.0,19.0,11.64,5.64,0.72,1.0,1343.0
+2026,10,GRB,"Green Bay, WI: Green Bay Austin Straubel International",39.0,3.0,2.24,0.76,0.0,0.0,92.0
+2026,10,GRR,"Grand Rapids, MI: Gerald R. Ford International",203.0,15.0,9.17,4.63,1.21,0.0,629.0
+2026,10,GSO,"Greensboro/High Point, NC: Piedmont Triad International",225.0,18.0,12.19,1.7,2.22,1.0,668.0
+2026,10,GSP,"Greer, SC: Greenville-Spartanburg International",254.0,26.0,17.84,3.4,3.76,1.0,1202.0
+2026,10,HNL,"Honolulu, HI: Daniel K Inouye International",310.0,62.0,26.28,6.9,27.91,0.91,4291.0
+2026,10,HOU,"Houston, TX: William P Hobby",119.0,15.0,11.65,2.23,1.12,0.0,531.0
+2026,10,HPN,"White Plains, NY: Westchester County",64.0,8.0,2.1,2.62,3.28,0.0,246.0
+2026,10,HRL,"Harlingen/San Benito, TX: Valley International",17.0,2.0,1.78,0.0,0.22,0.0,255.0
+2026,10,HSV,"Huntsville, AL: Huntsville International-Carl T Jones Field",195.0,23.0,16.35,4.09,2.56,0.0,1206.0
+2026,10,IAD,"Washington, DC: Washington Dulles International",344.0,36.0,26.09,4.55,4.36,1.0,1745.0
+2026,10,IAH,"Houston, TX: George Bush Intercontinental/Houston",734.0,111.0,49.9,20.62,39.88,0.59,5730.0
+2026,10,ICT,"Wichita, KS: Wichita Dwight D Eisenhower National",119.0,12.0,7.65,1.95,2.4,0.0,821.0
+2026,10,IDA,"Idaho Falls, ID: Idaho Falls Regional",31.0,1.0,0.0,0.0,1.0,0.0,15.0
+2026,10,ILM,"Wilmington, NC: Wilmington International",119.0,7.0,3.97,2.03,1.0,0.0,231.0
+2026,10,IND,"Indianapolis, IN: Indianapolis International",404.0,24.0,15.39,3.55,4.06,1.0,1166.0
+2026,10,JAC,"Jackson, WY: Jackson Hole",65.0,6.0,4.04,1.14,0.82,0.0,423.0
+2026,10,JAN,"Jackson/Vicksburg, MS: Jackson Medgar Wiley Evers International",226.0,20.0,11.96,5.18,2.86,0.0,1268.0
+2026,10,JAX,"Jacksonville, FL: Jacksonville International",464.0,67.0,41.96,12.22,12.82,0.0,3464.0
+2026,10,JFK,"New York, NY: John F. Kennedy International",2585.0,345.0,124.54,83.67,130.75,6.05,23105.0
+2026,10,JNU,"Juneau, AK: Juneau International",4.0,0.0,0.0,0.0,0.0,0.0,0.0
+2026,10,KOA,"Kona, HI: Ellison Onizuka Kona International at Keahole",62.0,6.0,2.39,0.37,3.24,0.0,260.0
+2026,10,LAS,"Las Vegas, NV: Harry Reid International",1336.0,300.0,82.45,67.53,148.31,0.93,16156.0
+2026,10,LAX,"Los Angeles, CA: Los Angeles International",3341.0,616.0,205.93,202.99,202.03,3.21,38100.0
+2026,10,LEX,"Lexington, KY: Blue Grass",201.0,15.0,7.13,3.53,1.87,2.0,1342.0
+2026,10,LGA,"New York, NY: LaGuardia",2577.0,322.0,121.87,123.64,73.3,3.2,21761.0
+2026,10,LGB,"Long Beach, CA: Long Beach Airport",62.0,13.0,7.29,2.39,3.32,0.0,571.0
+2026,10,LIH,"Lihue, HI: Lihue Airport",62.0,12.0,4.74,1.4,5.85,0.0,326.0
+2026,10,LIT,"Little Rock, AR: Bill and Hillary Clinton Nat Adams Field",203.0,13.0,6.58,3.85,1.75,0.82,758.0
+2026,10,MCI,"Kansas City, MO: Kansas City International",761.0,92.0,40.58,26.36,24.06,1.0,5029.0
+2026,10,MCO,"Orlando, FL: Orlando International",1871.0,303.0,133.01,80.9,87.43,0.66,16607.0
+2026,10,MDT,"Harrisburg, PA: Harrisburg International",118.0,15.0,6.88,5.64,2.48,0.0,592.0
+2026,10,MDW,"Chicago, IL: Chicago Midway International",119.0,11.0,5.71,2.26,3.03,0.0,385.0
+2026,10,MEM,"Memphis, TN: Memphis International",424.0,53.0,28.86,19.96,4.18,0.0,3259.0
+2026,10,MIA,"Miami, FL: Miami International",929.0,123.0,57.26,30.56,32.59,1.59,7241.0
+2026,10,MKE,"Milwaukee, WI: General Mitchell International",349.0,23.0,15.96,1.83,4.21,1.0,1080.0
+2026,10,MLB,"Melbourne, FL: Melbourne Orlando International",123.0,18.0,12.59,3.41,1.68,0.32,625.0
+2026,10,MOB,"Mobile, AL: Mobile Regional",118.0,19.0,11.14,6.1,1.77,0.0,834.0
+2026,10,MSN,"Madison, WI: Dane County Regional-Truax Field",141.0,10.0,6.44,1.51,1.05,1.0,379.0
+2026,10,MSO,"Missoula, MT: Missoula Montana",67.0,4.0,2.42,0.87,0.71,0.0,105.0
+2026,10,MSP,"Minneapolis, MN: Minneapolis-St Paul International",5647.0,628.0,230.87,250.04,139.2,7.89,46095.0
+2026,10,MSY,"New Orleans, LA: Louis Armstrong New Orleans International",629.0,73.0,36.24,15.06,20.94,0.75,3319.0
+2026,10,MYR,"Myrtle Beach, SC: Myrtle Beach International",158.0,23.0,14.8,3.07,3.7,1.43,1443.0
+2026,10,OGG,"Kahului, HI: Kahului Airport",93.0,10.0,4.49,0.15,5.36,0.0,984.0
+2026,10,OKC,"Oklahoma City, OK: Okc Will Rogers International",142.0,15.0,10.02,4.66,0.31,0.0,849.0
+2026,10,OMA,"Omaha, NE: Eppley Airfield",142.0,13.0,8.22,1.94,1.84,1.0,711.0
+2026,10,ONT,"Ontario, CA: Ontario International",162.0,11.0,6.63,2.93,1.43,0.0,367.0
+2026,10,ORD,"Chicago, IL: Chicago O'Hare International",1163.0,265.0,95.31,44.08,123.61,2.0,16740.0
+2026,10,ORF,"Norfolk, VA: Norfolk International",295.0,35.0,21.15,8.32,5.52,0.0,1579.0
+2026,10,PDX,"Portland, OR: Portland International",636.0,67.0,42.08,11.47,13.45,0.0,3943.0
+2026,10,PHL,"Philadelphia, PA: Philadelphia International",601.0,72.0,34.91,11.68,24.42,1.0,3909.0
+2026,10,PHX,"Phoenix, AZ: Phoenix Sky Harbor International",904.0,161.0,69.02,29.88,59.0,1.38,7453.0
+2026,10,PIT,"Pittsburgh, PA: Pittsburgh International",272.0,28.0,18.75,2.17,7.08,0.0,1082.0
+2026,10,PNS,"Pensacola, FL: Pensacola International",231.0,23.0,12.13,3.31,6.56,1.0,1582.0
+2026,10,PSC,"Pasco/Kennewick/Richland, WA: Tri Cities",62.0,9.0,5.64,1.75,1.61,0.0,835.0
+2026,10,PSP,"Palm Springs, CA: Palm Springs International",27.0,2.0,1.0,0.0,1.0,0.0,215.0
+2026,10,PVD,"Providence, RI: Rhode Island Tf Green International",119.0,20.0,10.55,3.76,5.68,0.0,768.0
+2026,10,PWM,"Portland, ME: Portland International Jetport",151.0,11.0,6.93,0.75,3.32,0.0,551.0
+2026,10,RDU,"Raleigh/Durham, NC: Raleigh-Durham International",1106.0,155.0,49.11,59.4,45.55,0.95,11602.0
+2026,10,RIC,"Richmond, VA: Richmond International",250.0,21.0,11.95,4.29,4.76,0.0,786.0
+2026,10,RNO,"Reno, NV: Reno/Tahoe International",80.0,11.0,7.34,2.51,1.15,0.0,356.0
+2026,10,ROA,"Roanoke, VA: Roanoke Blacksburg Regional",31.0,2.0,0.43,1.57,0.0,0.0,56.0
+2026,10,ROC,"Rochester, NY: Frederick Douglass Grtr Rochester International",123.0,12.0,5.47,3.82,2.7,0.0,466.0
+2026,10,RSW,"Fort Myers, FL: Southwest Florida International",571.0,60.0,28.69,12.12,19.19,0.0,3858.0
+2026,10,SAN,"San Diego, CA: San Diego International",839.0,238.0,58.88,28.29,150.83,0.0,12382.0
+2026,10,SAT,"San Antonio, TX: San Antonio International",594.0,72.0,38.03,17.73,15.39,0.0,4014.0
+2026,10,SAV,"Savannah, GA: Savannah/Hilton Head International",328.0,31.0,14.8,0.92,14.28,1.0,1268.0
+2026,10,SDF,"Louisville, KY: Louisville Muhammad Ali International",258.0,30.0,22.55,4.52,2.93,0.0,1571.0
+2026,10,SEA,"Seattle, WA: Seattle/Tacoma International",2800.0,392.0,131.21,135.41,121.33,4.04,32974.0
+2026,10,SFO,"San Francisco, CA: San Francisco International",1299.0,325.0,87.89,61.69,174.41,1.02,17664.0
+2026,10,SGF,"Springfield, MO: Springfield-Branson National",62.0,6.0,3.94,2.0,0.06,0.0,140.0
+2026,10,SJC,"San Jose, CA: Norman Y. Mineta San Jose International",347.0,42.0,21.53,15.62,3.85,0.0,2796.0
+2026,10,SJU,"San Juan, PR: Luis Munoz Marin International",218.0,28.0,13.58,0.13,13.29,0.0,1020.0
+2026,10,SLC,"Salt Lake City, UT: Salt Lake City International",4711.0,489.0,163.82,213.33,103.05,8.81,34728.0
+2026,10,SMF,"Sacramento, CA: Sacramento International",280.0,20.0,11.05,3.51,4.44,0.0,898.0
+2026,10,SNA,"Santa Ana, CA: John Wayne Airport-Orange County",340.0,52.0,28.22,5.5,18.28,0.0,3106.0
+2026,10,SRQ,"Sarasota/Bradenton, FL: Sarasota/Bradenton International",228.0,23.0,13.84,3.37,5.8,0.0,978.0
+2026,10,STL,"St. Louis, MO: St Louis Lambert International",431.0,37.0,26.11,8.84,2.05,0.0,1647.0
+2026,10,STT,"Charlotte Amalie, VI: Cyril E King",31.0,4.0,2.9,0.0,1.1,0.0,96.0
+2026,10,SYR,"Syracuse, NY: Syracuse Hancock International",158.0,18.0,11.15,5.96,0.89,0.0,760.0
+2026,10,TLH,"Tallahassee, FL: Tallahassee International",166.0,19.0,9.43,7.5,1.08,0.99,1408.0
+2026,10,TPA,"Tampa, FL: Tampa International",1167.0,162.0,79.55,44.49,36.96,1.0,10149.0
+2026,10,TRI,"Bristol/Johnson City/Kingsport, TN: Tri Cities",68.0,2.0,1.44,0.36,0.2,0.0,176.0
+2026,10,TUL,"Tulsa, OK: Tulsa International",140.0,8.0,6.3,1.31,0.39,0.0,487.0
+2026,10,TUS,"Tucson, AZ: Tucson International",62.0,4.0,2.38,1.0,0.62,0.0,90.0
+2026,10,TVC,"Traverse City, MI: Cherry Capital",31.0,5.0,0.88,0.96,2.16,1.0,715.0
+2026,10,TYS,"Knoxville, TN: McGhee Tyson",179.0,22.0,14.09,3.92,3.99,0.0,1655.0
+2026,10,VPS,"Valparaiso, FL: Eglin AFB Destin Fort Walton Beach",227.0,21.0,11.66,4.88,1.46,3.0,2994.0
+2026,10,XNA,"Fayetteville, AR: Northwest Arkansas National",85.0,12.0,5.8,5.13,1.07,0.0,510.0
 2026,9,ABE,"Allentown/Bethlehem/Easton, PA: Lehigh Valley International",25.0,7.0,2.76,2.71,0.87,0.66,259.0
 2026,9,ABQ,"Albuquerque, NM: Albuquerque International Sunport",109.0,15.0,8.95,3.74,2.18,0.13,1017.0
 2026,9,AGS,"Augusta, GA: Augusta Regional at Bush Field",20.0,1.0,0.0,0.0,1.0,0.0,22.0
