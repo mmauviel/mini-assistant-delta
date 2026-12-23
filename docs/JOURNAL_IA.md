@@ -52,7 +52,7 @@ The task stayed the same: turn verified BTS figures into a one-page briefing for
 | Gemini 3.5 | 4 correct | 2 compliant | 8/8 | 2 suggestions on one line (fixed) |
 | ChatGPT | 4 without defect | 2 compliant | 7/8 | "next month" taken as a risk (fixed) |
 
-None of the 5 models invented a number. **Gemini 3.5 stays the production model**, a choice backed by the test, with the number check and the checklist kept in place. Details: [COMPARAISON_IA.md](COMPARAISON_IA.md).
+None of the 5 models invented a number. **Gemini 3.5 stays the production model**: we already used it in class, it is free, and it performed as well as the other models in this test. Our Dify prompts were tuned on Gemini's real answers, then checked on the four other models. The number check and the checklist stay in place. Details: [COMPARAISON_IA.md](COMPARAISON_IA.md).
 
 ## 4. AI errors caught and fixed
 
@@ -209,7 +209,7 @@ La tâche ne change pas : transformer des chiffres BTS vérifiés en une note d'
 | Gemini 3.5 | 4 justes | 2 conformes | 8/8 | 2 suggestions sur une ligne (corrigé) |
 | ChatGPT | 4 sans défaut | 2 conformes | 7/8 | « next month » pris pour un risque (corrigé) |
 
-Aucun des 5 modèles n'invente de chiffre. **Gemini 3.5 reste le modèle de production**, un choix appuyé par le test, avec le contrôle des chiffres et la checklist maintenus. Détail : [COMPARAISON_IA.md](COMPARAISON_IA.md).
+Aucun des 5 modèles n'invente de chiffre. **Gemini 3.5 reste le modèle de production** : nous l'avions déjà utilisé en cours, il est gratuit, et il a fait aussi bien que les autres modèles dans ce test. Nos prompts Dify ont été réglés sur les vraies réponses de Gemini, puis vérifiés sur les quatre autres modèles. Le contrôle des chiffres et la checklist restent en place. Détail : [COMPARAISON_IA.md](COMPARAISON_IA.md).
 
 ## 4. Erreurs d'IA repérées et corrigées
 
