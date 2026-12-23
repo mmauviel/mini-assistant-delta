@@ -1,4 +1,4 @@
-# Tests du nœud « mail » : mise en page HTML des mails des workflows B et C, et version texte.
+# Tests of the "mail" node: HTML layout of the e-mails of workflows B and C, and text version.
 import importlib.util
 import re
 from pathlib import Path
@@ -30,8 +30,8 @@ DONNEES_DIRECT = """Live events at MCO (FAA and official weather forecasts)
 
 
 def passe_le_plugin(html):
-    """Le plugin Email (« Convert to HTML ») lit le contenu comme du Markdown, ligne par ligne :
-    une seule ligne, sans caractère qu'il transformerait."""
+    """The Email plugin ("Convert to HTML") reads the content as Markdown, line by line:
+    a single line, with no character it would transform."""
     return "\n" not in html and not re.search(r"[*`\[\]]", html) and not html.lstrip().startswith(("#", "-", "|", ">"))
 
 
@@ -53,7 +53,7 @@ def test_fiche_du_mois():
     out = mail.main("briefing", "MCO", "1. FACTS\n- Delta network average in July: 25.2%", "", intro, fiche)
     assert passe_le_plugin(out["html"])
     assert "Recurring disruption" in out["html"] and "Next step" in out["html"]
-    for chiffre in ("36.2%", "34.4%", "32.8%", "12.8%", "9.1%"):  # les chiffres de la fiche sont tous là
+    for chiffre in ("36.2%", "34.4%", "32.8%", "12.8%", "9.1%"):  # the briefing's numbers are all there
         assert chiffre in out["html"]
     assert "AI note" in out["html"] and "FACTS" in out["html"]
     assert out["apercu"].startswith("Recurring disruption at MCO in July")
@@ -66,11 +66,11 @@ def test_mois_normal_et_bilan_annuel():
     annuel = mail.main("briefing", "MCO", "", "", "", calcul.main(BTS, SUIVI, "MCO", 0)["fiche"])
     assert passe_le_plugin(annuel["html"])
     assert "Annual review" in annuel["html"] and "Months to prepare" in annuel["html"]
-    assert "AI note" not in annuel["html"]  # pas de note vide
+    assert "AI note" not in annuel["html"]  # no empty note
 
 
 def test_texte_du_llm_echappe():
-    """Le texte du LLM ne peut pas injecter de HTML, et une adresse de logo non https est ignorée."""
+    """The LLM text cannot inject HTML, and a non-https logo address is ignored."""
     out = mail.main("alert", "MCO", "Alert MCO: <script>alert(1)</script> **storm**", "", logo="javascript:alert(1)")
     assert "<script>" not in out["html"] and "&lt;script&gt;" in out["html"]
     assert "javascript:" not in out["html"]
@@ -84,7 +84,7 @@ def test_en_francais():
 
 
 def test_genre_deduit():
-    """Dify n'accepte pas de texte fixe en entrée : sans genre, une fiche = briefing, sinon alerte."""
+    """Dify does not accept fixed text as input: without genre, a briefing = briefing, otherwise alert."""
     alerte = mail.main(aeroport="MCO", ia=ALERTE, donnees=DONNEES_DIRECT)
     assert "Weather and FAA alert" in alerte["html"]
     fiche = mail.main(aeroport="MCO", fiche=calcul.main(BTS, SUIVI, "MCO", 2)["fiche"])

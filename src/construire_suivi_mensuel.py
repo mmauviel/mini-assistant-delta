@@ -1,12 +1,12 @@
-# Partie 3, chaîne de données, dernière étape : fabrique delta_monthly_airport_full.csv, le fichier que le manager
-# téléverse dans Dify (et que lit etape7_mini_assistant.py).
+# Part 3, data pipeline, last step: builds delta_monthly_airport_full.csv, the file that the manager
+# uploads into Dify (and that etape7_mini_assistant.py reads).
 #
-# Usage :
+# Usage:
 #   python3 -I construire_suivi_mensuel.py --vols data/out/flights_root_causes_weather.parquet \
 #       [--opsnet data/opsnet/opsnet_daily.parquet] --out delta_monthly_airport_full.csv
 #
-# Entrée : un vol par ligne, sortie de weather_join.py (causes remontées de vol en vol + météo à l'origine et à
-# destination). Sortie : une ligne par périmètre (mainline, network) × mois × aéroport d'arrivée.
+# Input: one flight per row, output of weather_join.py (causes traced from flight to flight + weather at origin and at
+# destination). Output: one row per scope (mainline, network) × month × arrival airport.
 import argparse
 from pathlib import Path
 
@@ -21,7 +21,7 @@ FAA = ["total", "weather", "volume", "equipment", "runway", "other"]
 
 
 def agreger(f: pd.DataFrame) -> pd.DataFrame:
-    """Agrège les vols d'un périmètre par mois et aéroport d'arrivée."""
+    """Aggregates the flights of a scope by month and arrival airport."""
     vole = f[(f.Cancelled == 0) & (f.Diverted == 0)].copy()
     wx = vole.dest_wx.isin(MAUVAIS) | vole.orig_wx.isin(MAUVAIS)
     ts = (vole.dest_wx == "thunderstorm") | (vole.orig_wx == "thunderstorm")
@@ -32,7 +32,7 @@ def agreger(f: pd.DataFrame) -> pd.DataFrame:
     vole["flights_wx_either"] = wx.astype(int)
     vole["flights_dest_ts"] = (vole.dest_wx == "thunderstorm").astype(int)
 
-    # Vols en retard répartis entre les causes au prorata de leurs minutes, comme les colonnes _ct de BTS
+    # Delayed flights split between the causes in proportion to their minutes, like the BTS _ct columns
     late = vole[vole.ArrDel15 == 1].copy()
     for cols in (BRUTES, RESOLUES):
         late[[c + "_ct" for c in cols]] = late[cols].div(late[cols].sum(axis=1), axis=0)
@@ -42,12 +42,12 @@ def agreger(f: pd.DataFrame) -> pd.DataFrame:
                                                           "nas_min_dest_lowcig", "flights_wx_either", "flights_dest_ts"]})
     m = late.groupby(CLES)[BRUTES + RESOLUES + [c + "_ct" for c in BRUTES + RESOLUES]].sum()
     m["late15_flights"] = late.groupby(CLES).size()
-    return g.join(m, how="left").fillna(0).reset_index()  # aucun vol en retard ce mois-là : 0
+    return g.join(m, how="left").fillna(0).reset_index()  # no delayed flight that month: 0
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--vols", required=True, type=Path, help="flights_root_causes_weather.parquet (sortie de weather_join.py)")
+    ap.add_argument("--vols", required=True, type=Path, help="flights_root_causes_weather.parquet (output of weather_join.py)")
     ap.add_argument("--opsnet", type=Path, help="opsnet_daily.parquet (sortie de parse_opsnet.py), facultatif")
     ap.add_argument("--out", required=True, type=Path)
     a = ap.parse_args()
@@ -65,7 +65,7 @@ def main() -> None:
         cols = [f"{c}_{k}" for c in FAA for k in ("delays", "min")]
         faa = o.groupby(["year", "month", "facility"])[cols].sum().add_prefix("faa_").reset_index()
         t["_fac"] = t.airport.replace({"PBI": "DJT"})
-        t = t.merge(faa.rename(columns={"facility": "_fac"}), on=["year", "month", "_fac"], how="left").drop(columns="_fac")  # vide si la FAA ne suit pas cet aéroport
+        t = t.merge(faa.rename(columns={"facility": "_fac"}), on=["year", "month", "_fac"], how="left").drop(columns="_fac")  # empty if the FAA does not track this airport
 
     ordre = ["scope", "year", "month", "airport", "flights_flown"] + BRUTES + RESOLUES \
         + [c + "_ct" for c in BRUTES + RESOLUES] + ["nas_min_wx_either", "nas_min_ts_either", "nas_min_dest_ts",
@@ -74,7 +74,7 @@ def main() -> None:
     num = t.select_dtypes(include=np.number).columns.difference(["year", "month"])
     t[num] = t[num].round(2)
     t.sort_values(["scope", "year", "month", "airport"]).to_csv(a.out, index=False)
-    print(f"{len(t)} lignes écrites dans {a.out}")
+    print(f"{len(t)} rows written to {a.out}")
 
 
 if __name__ == "__main__":

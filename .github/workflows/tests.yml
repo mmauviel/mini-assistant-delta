@@ -1,4 +1,4 @@
-# Lance les tests à chaque modification du code.
+# Runs the tests on every code change.
 name: Tests
 
 on:

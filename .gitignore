@@ -1,8 +1,8 @@
-# Gros fichiers de travail : jamais publiés (seul donnees/ l'est)
+# Large working files: never published (only donnees/ is)
 data/
 *.parquet
 *.zip
-# Secrets : ne jamais les mettre dans le dépôt
+# Secrets: never put them in the repository
 .env
 *.env
 secrets*

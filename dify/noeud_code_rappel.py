@@ -1,22 +1,22 @@
-# Nœud « Code » de Dify « rappel » : le workflow planifié du 1er de chaque mois (déclencheur Schedule).
-# Il calcule le mois à préparer (dans 3 mois) et écrit le début du mail envoyé au manager avec la fiche de ce mois.
-# En octobre, il demande aussi le bilan annuel (mois = 0), car c'est le moment où se décident les créneaux FAA et le
-# programme de l'été suivant.
+# Dify "Code" node "rappel" (reminder): the scheduled workflow of the 1st of each month (Schedule trigger).
+# It calculates the month to prepare (3 months ahead) and writes the start of the e-mail sent to the manager with that month's briefing.
+# In October, it also asks for the yearly review (mois = 0), because that is when the FAA slots and the
+# following summer's schedule are decided.
 #
-# Repères (recherche du 6 novembre 2026) : programme des vols quasi définitif environ 100 jours avant (American),
-# recrutement du personnel au sol de l'été 3 à 4 mois avant, dossier des créneaux FAA de l'été à rendre en octobre.
+# Benchmarks (research of 6 November 2026): flight schedule almost final about 100 days before (American),
+# summer ground staff hired 3 to 4 months before, FAA summer slot file due in October.
 #
-# Entrées : aeroport (code IATA, pour le texte) ; langue (« en » par défaut, « fr ») ;
-#           aujourd_hui (date ISO, seulement pour les tests ; vide = aujourd'hui).
-# Sorties : mois_cible (nombre, 1 à 12), mois_annuel (toujours 0, pour le nœud Code du bilan annuel),
-#           annuel (« oui » en octobre), objet et message (début du mail, en anglais par défaut).
+# Inputs: aeroport (IATA code, for the text); langue ("en" by default, "fr");
+#         aujourd_hui (ISO date, only for tests; empty = today).
+# Outputs: mois_cible (number, 1 to 12), mois_annuel (always 0, for the yearly review Code node),
+#          annuel ("oui" in October), objet and message (start of the e-mail, in English by default).
 from datetime import datetime, timezone
 
 MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
            "août", "septembre", "octobre", "novembre", "décembre"]
 MOIS_EN = ["January", "February", "March", "April", "May", "June", "July",
            "August", "September", "October", "November", "December"]
-AVANCE = 3  # mois
+AVANCE = 3  # months
 
 
 def main(aeroport: str = "", aujourd_hui: str = "", langue: str = "en") -> dict:

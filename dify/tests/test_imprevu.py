@@ -1,4 +1,4 @@
-"""Tests des nœuds Code des imprévus, sur des réponses d'API d'exemple (format réel de la FAA et de aviationweather.gov)."""
+"""Tests of the live-event Code nodes, on example API answers (real format of the FAA and aviationweather.gov)."""
 import importlib.util
 import json
 from pathlib import Path
@@ -36,7 +36,7 @@ TAF = json.dumps([{"icaoId": "KMCO", "rawTAF": "TAF KMCO ...", "fcsts": [
 def test_icao():
     assert icao.main("mco") == {"aeroport": "MCO", "icao": "KMCO", "lat": "28.4294", "lon": "-81.3090"}
     assert icao.main("HNL")["icao"] == "PHNL" and icao.main(" sju ")["icao"] == "TJSJ"
-    assert icao.main("FCA")["icao"] == "KGPI"  # Kalispell : le code OACI n'est pas K + IATA
+    assert icao.main("FCA")["icao"] == "KGPI"  # Kalispell: the ICAO code is not K + IATA
     assert icao.main("XYZ") == {"aeroport": "XYZ", "icao": "KXYZ", "lat": "", "lon": ""}
 
 
@@ -55,7 +55,7 @@ def test_faa_garde_seulement_l_aeroport_et_ignore_les_fermetures_aviation_privee
 
 def test_taf_signale_orage_plafond_bas_et_visibilite():
     periodes, err = imprevu.lire_taf(TAF)
-    assert err is None and len(periodes) == 2  # la période de beau temps n'est pas signalée
+    assert err is None and len(periodes) == 2  # the good-weather period is not reported
     assert periodes[0][0].startswith("thunderstorm, low ceiling/visibility (ceiling 800 ft, visibility 2 mi)") and "TEMPO" in periodes[0][0]
     assert "visibility 0.5 mi" in periodes[1][0] and "30% probability" in periodes[1][0]
     assert "UTC" in periodes[0][0]
@@ -113,7 +113,7 @@ def test_lien_prevision():
 
 def test_prevision_7_jours():
     periodes, err = imprevu.lire_prevision(SEMAINE)
-    assert err is None and len(periodes) == 2  # beau temps, risque faible et brouillard épars ignorés
+    assert err is None and len(periodes) == 2  # good weather, low risk and patchy fog ignored
     assert periodes[0][0].startswith("thunderstorms forecast Saturday (07/11), 70% chance")
     assert "verglas" in periodes[1][1]
     assert imprevu.lire_prevision("") == ([], None)
@@ -143,12 +143,12 @@ def test_resume_en_anglais_pour_le_mail():
     assert out["imprevu"] == imprevu.main("ATL", CALME_TAF, SANS_FAA, prevision=SEMAINE, langue="fr")["imprevu"]
     autre = imprevu.main("MCO", TAF, FAA, mois=7, aujourd_hui="2026-11-06", langue="en")
     assert "Not sent to the AI" in autre["resume"] and "juillet" not in autre["resume"]
-    assert imprevu.main("ATL", CALME_TAF, SANS_FAA)["resume"].startswith("Live events at ATL")  # anglais par défaut
+    assert imprevu.main("ATL", CALME_TAF, SANS_FAA)["resume"].startswith("Live events at ATL")  # English by default
     assert imprevu.main("ATL", CALME_TAF, SANS_FAA, langue="fr")["resume"].startswith("Imprévus à ATL")
 
 
-# Le mail reçu à MCO le 11 novembre 2026 : orages « Chance » dans la prévision de la zone (NWS),
-# rien dans la prévision de l'aéroport (TAF) qui couvre pourtant la même journée.
+# The e-mail received at MCO on 11 November 2026: "Chance" thunderstorms in the area forecast (NWS),
+# nothing in the airport forecast (TAF), which nevertheless covers the same day.
 TAF_CALME_MCO = json.dumps([{"icaoId": "KMCO", "validTimeTo": "2026-11-12T12:00:00Z", "fcsts": [
     {"timeFrom": "2026-11-11T06:00:00Z", "timeTo": "2026-11-12T12:00:00Z", "visib": "6+", "wxString": None,
      "clouds": [{"cover": "BKN", "base": 5000}]}]}])
@@ -165,10 +165,10 @@ NWS_MCO = json.dumps({"properties": {"periods": [
 def test_orage_de_la_zone_non_confirme_par_l_aeroport():
     out = imprevu.main("MCO", TAF_CALME_MCO, SANS_FAA, prevision=NWS_MCO, aujourd_hui="2026-11-11T11:00:00+00:00")
     lignes = [l for l in out["imprevu"].splitlines() if l.startswith("- Next 7 days")]
-    assert len(lignes) == 2  # le jour et la nuit du 11/11 sur une seule ligne, puis samedi
+    assert len(lignes) == 2  # day and night of 11/11 on a single line, then Saturday
     assert "thunderstorms possible Veterans Day and Wednesday Night (11/11), up to 46%" in lignes[0]
     assert "not in the airport forecast (TAF) for that time, so not confirmed" in lignes[0]
-    assert "thunderstorms forecast Saturday (14/11), 70%" in lignes[1] and "not confirmed" not in lignes[1]  # après la TAF
+    assert "thunderstorms forecast Saturday (14/11), 70%" in lignes[1] and "not confirmed" not in lignes[1]  # after the TAF
     assert "Airport forecast (TAF, next 24 to 30 hours, until 12/11 12:00 UTC): no thunderstorm" in out["imprevu"]
     assert "Weather forecast:" not in out["imprevu"]
     assert "non confirmé" in imprevu.main("MCO", TAF_CALME_MCO, SANS_FAA, prevision=NWS_MCO,

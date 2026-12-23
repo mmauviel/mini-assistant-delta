@@ -1,29 +1,29 @@
-# Nœud « Code » de Dify « contrôle des chiffres » : repère les chiffres inventés par l'IA (hallucinations).
-# À placer après le LLM des workflows A (et C si on veut). Sans IA : du code simple, donc toujours le même résultat.
+# Dify "Code" node "number check": spots numbers invented by the AI (hallucinations).
+# To place after the LLM of workflow A (and C if wanted). No AI: simple code, so always the same result.
 #
-# Principe : la consigne dit à l'IA de n'utiliser que les chiffres de DATA, ou une différence entre deux d'entre eux
-# avec le calcul écrit (« 17.6 - 15.8 = 1.8 points »). Le nœud relève chaque nombre de la note de l'IA et vérifie :
-#   - qu'il apparaît dans DATA (le début du prompt, avant « ROLE: », pas les consignes et leurs exemples), dans la
-#     fiche ou dans le bloc des imprévus du jour ;
-#   - pour une différence écrite « a - b = c » : que a et b sont dans les données et que le résultat c est juste.
-# Un nombre absent ou un calcul faux est signalé, avec la ligne où il apparaît.
-# Il ne juge pas le sens des phrases : un chiffre juste mal interprété n'est pas repéré. La checklist
-# verifier_reponse_IA.md reste nécessaire.
+# Principle: the instruction tells the AI to use only the numbers in DATA, or a difference between two of them
+# with the calculation written out ("17.6 - 15.8 = 1.8 points"). The node picks up each number in the AI note and checks:
+#   - that it appears in DATA (the start of the prompt, before "ROLE:", not the instructions and their examples), in the
+#     briefing or in today's live-event block;
+#   - for a difference written "a - b = c": that a and b are in the data and that the result c is correct.
+# A missing number or a wrong calculation is flagged, with the line where it appears.
+# It does not judge the meaning of sentences: a correct number misinterpreted is not spotted. The checklist
+# verifier_reponse_IA.md is still needed.
 #
-# Entrées : ia (LLM / text), prompt (calcul / prompt), fiche (calcul / fiche, facultatif),
-#           imprevu (imprévu / imprevu, facultatif : seulement s'il est envoyé à l'IA).
-# Sortie  : number_check (texte en anglais). Dans le master « Delta Flight IQ », ajouter cette sortie au nœud Fin de A
-#           suffit : elle s'affiche toute seule sous le titre « Number check ».
+# Inputs: ia (LLM / text), prompt (calcul / prompt), fiche (calcul / fiche, optional),
+#         imprevu (imprévu / imprevu, optional: only if it is sent to the AI).
+# Output: number_check (text in English). In the "Delta Flight IQ" master, adding this output to A's End node
+#         is enough: it shows up on its own under the heading "Number check".
 import re
 
-# Nombre : 36.2, 1,8 (virgule française), 25, 2026… Les signes et les % sont ignorés (« +3.7 pt » = 3.7).
+# Number: 36.2, 1,8 (French decimal comma), 25, 2026… Signs and % are ignored ("+3.7 pt" = 3.7).
 NOMBRE = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)?)(?![\w])")
-# Différence écrite par l'IA : « 17.6 - 15.8 = 1.8 ».
+# Difference written by the AI: "17.6 - 15.8 = 1.8".
 DIFFERENCE = re.compile(r"(\d+(?:[.,]\d+)?)\s*[-\u2212\u2013]\s*(\d+(?:[.,]\d+)?)\s*=\s*([-\u2212\u2013+]?\d+(?:[.,]\d+)?)")
-# Numéros de partie ou de liste en début de ligne (« 1. FACTS », « **2. Interpretation** », « ### 3) »), à ne pas contrôler.
+# Part or list numbers at the start of a line ("1. FACTS", "**2. Interpretation**", "### 3)"), not to be checked.
 NUMERO_DE_LISTE = re.compile(r"^\s*(?:[-*#_]+\s*)?\(?\d{1,2}[.)]\s")
 
-# Seuils écrits dans les consignes elles-mêmes, que l'IA doit citer : « the range is entirely above 50% ».
+# Thresholds written in the instructions themselves, which the AI must quote: "the range is entirely above 50%".
 SEUILS_DES_CONSIGNES = {"50"}
 
 
@@ -44,18 +44,18 @@ def _valeur(n):
 
 
 def main(ia: str = "", prompt: str = "", fiche: str = "", imprevu: str = "") -> dict:
-    donnees = str(prompt or "").split("ROLE:", 1)[0]  # DATA seulement, sans les exemples des consignes
+    donnees = str(prompt or "").split("ROLE:", 1)[0]  # DATA only, without the examples of the instructions
     connus = _nombres(donnees) | _nombres(fiche) | _nombres(imprevu) | SEUILS_DES_CONSIGNES
     total, absents, faux = 0, [], []
     for ligne in str(ia or "").splitlines():
         for a, b, c in DIFFERENCE.findall(ligne):
             if _normal(a) in connus and _normal(b) in connus:
                 if abs(_valeur(a) - _valeur(b) - _valeur(c)) <= 0.051:
-                    connus = connus | {_normal(c.lstrip("+-\u2212\u2013"))}  # différence juste entre deux chiffres de DATA : permise
+                    connus = connus | {_normal(c.lstrip("+-\u2212\u2013"))}  # correct difference between two DATA numbers: allowed
                 else:
                     faux.append(f"{a} - {b} = {c}")
         a_lire = NUMERO_DE_LISTE.sub(" ", ligne, count=1)
-        # « Suggestion 1 », « Suggestions 1 and 2 », « DATA line 8 », « sentence (3) » : des numéros, pas des chiffres
+        # "Suggestion 1", "Suggestions 1 and 2", "DATA line 8", "sentence (3)": numbering, not figures
         a_lire = re.sub(r"\b(Suggestions?|line|lines|sentence|sentences|part|section)\s+\(?\d{1,2}\)?(?:\s*(?:and|,|-)\s*\d{1,2})?", r"\1", a_lire, flags=re.I)
         for brut in NOMBRE.findall(a_lire):
             total += 1

@@ -1,23 +1,23 @@
-# Nœud « Code » de Dify n° 2 : transforme les réponses des deux API en texte « imprévu » pour l'IA.
+# Dify "Code" node no. 2: turns the answers of the two APIs into "imprévu" (live event) text for the AI.
 #
-# Entrées :
-#   aeroport : code IATA (MCO), sortie du nœud Code n° 1
-#   taf      : corps de la réponse de https://aviationweather.gov/api/data/taf?ids=<icao>&format=json
-#   faa      : corps de la réponse de https://nasstatus.faa.gov/api/airport-status-information (XML)
-#   prevision: corps de la prévision à 7 jours de api.weather.gov (JSON), facultatif
-# Sorties :
-#   imprevu  : bloc en anglais à ajouter au prompt (« TODAY'S EVENT »), qui ne contient que ce que disent les API
-#   resume   : le même contenu pour le manager, en anglais (ou en français si langue = « fr »)
-#   alerte   : « oui » si une API signale un risque (pour envoyer un mail), sinon « non »
-#   evenements : les mêmes faits rangés pour le mail de l'alerte du matin (JSON) : statut FAA en direct, niveau de
-#                risque (High / Medium / Low), une seule liste de créneaux (créneaux qui se suivent fusionnés, heure
-#                locale de l'aéroport à côté de l'UTC, codes météo traduits en mots) et les actions liées aux créneaux.
-#                Règles dans docs/ALERTE_DU_MATIN.md. À déclarer en sortie (String) dans Dify, sinon erreur
-#                « Not all output parameters are validated ».
+# Inputs:
+#   aeroport : IATA code (MCO), output of Code node no. 1
+#   taf      : body of the answer from https://aviationweather.gov/api/data/taf?ids=<icao>&format=json
+#   faa      : body of the answer from https://nasstatus.faa.gov/api/airport-status-information (XML)
+#   prevision: body of the 7-day forecast from api.weather.gov (JSON), optional
+# Outputs:
+#   imprevu  : block in English to add to the prompt ("TODAY'S EVENT"), containing only what the APIs say
+#   resume   : the same content for the manager, in English (or in French if langue = "fr")
+#   alerte   : "oui" if an API reports a risk (to send an e-mail), otherwise "non"
+#   evenements : the same facts sorted for the morning alert e-mail (JSON): live FAA status, risk
+#                level (High / Medium / Low), one single list of time slots (consecutive slots merged, local
+#                airport time next to UTC, weather codes translated into words) and the actions tied to the slots.
+#                Rules in docs/ALERTE_DU_MATIN.md. Declare it as an output (String) in Dify, otherwise error
+#                "Not all output parameters are validated".
 #
-# Mêmes seuils que l'étude : orage (TS) ; plafond bas (couche BKN/OVC/OVX sous 1 000 pieds) ou visibilité sous
-# 3 milles. On signale aussi la neige et les précipitations verglaçantes, utiles en hiver.
-# Si une API ne répond pas, on le dit au lieu d'inventer. Heures en UTC, comme dans les API.
+# Same thresholds as the study: thunderstorm (TS); low ceiling (BKN/OVC/OVX layer below 1,000 feet) or visibility below
+# 3 miles. Snow and freezing precipitation are also reported, useful in winter.
+# If an API does not answer, we say so instead of inventing. Times in UTC, as in the APIs.
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 
 
 def heure(t):
-    """Heure d'une période : secondes depuis 1970 (format de l'API) ou date ISO, par sécurité."""
+    """Time of a period: seconds since 1970 (API format) or ISO date, to be safe."""
     try:
         if isinstance(t, str) and not t.strip().isdigit():
             d = datetime.fromisoformat(t.strip().replace("Z", "+00:00"))
@@ -38,7 +38,7 @@ def heure(t):
 
 
 def visibilite(v):
-    """La visibilité vient en milles, parfois sous forme de texte (« 6+ », « 1/2 »)."""
+    """Visibility comes in miles, sometimes as text ("6+", "1/2")."""
     if v is None:
         return None
     s = str(v).replace("+", "").strip()
@@ -62,7 +62,7 @@ def plafond(clouds):
 
 
 def lire_taf(texte):
-    """Renvoie (liste de périodes à signaler, message d'erreur ou None)."""
+    """Returns (list of periods to report, error message or None)."""
     try:
         donnees = json.loads(texte)
     except (TypeError, ValueError):
@@ -99,11 +99,11 @@ def lire_taf(texte):
     return periodes, None
 
 
-ALIAS_FAA = {"PBI": "DJT"}  # West Palm Beach : PBI dans le fichier BTS, DJT à la FAA
+ALIAS_FAA = {"PBI": "DJT"}  # West Palm Beach: PBI in the BTS file, DJT at the FAA
 
 
 def lire_faa(texte, ap):
-    """Renvoie (liste des programmes FAA en cours pour l'aéroport, message d'erreur ou None)."""
+    """Returns (list of FAA programmes in progress for the airport, error message or None)."""
     codes = {ap, ALIAS_FAA.get(ap, ap)}
     try:
         racine = ET.fromstring(texte)
@@ -127,13 +127,13 @@ def lire_faa(texte, ap):
                                 f"({(ad.findtext('Trend') or '').lower() or 'trend unknown'}), reason: {motif}",
                                 f"retards FAA ({'arrivées' if sens == 'Arrival' else 'départs' if sens == 'Departure' else sens}) "
                                 f"de {ad.findtext('Min') or '?'} à {ad.findtext('Max') or '?'}, motif : {motif}"))
-        elif el.tag == "Airport" and "TRANSIENT GA" not in motif.upper():  # ignore les fermetures aux petits avions privés
+        elif el.tag == "Airport" and "TRANSIENT GA" not in motif.upper():  # ignores closures for small private aircraft
             trouves.append((f"FAA airport closure from {el.findtext('Start') or '?'} to {el.findtext('Reopen') or '?'}: {motif}",
                             f"fermeture de l'aéroport du {el.findtext('Start') or '?'} au {el.findtext('Reopen') or '?'} : {motif}"))
     return trouves, None
 
 
-# Prévision à 7 jours : mots du service météo américain qui annoncent un risque pour les vols
+# 7-day forecast: words of the US weather service that announce a risk for flights
 RISQUES_7J = [
     (r"thunderstorm|t-storm|tstorm", "thunderstorms", "orages"),
     (r"hurricane|tropical storm", "tropical storm or hurricane", "tempête tropicale ou ouragan"),
@@ -144,7 +144,7 @@ RISQUES_7J = [
 
 
 def instant(t):
-    """Date d'une période ou d'une prévision (secondes depuis 1970 ou date ISO), en UTC ; None si illisible."""
+    """Date of a period or a forecast (seconds since 1970 or ISO date), in UTC; None if unreadable."""
     try:
         if isinstance(t, str) and not t.strip().isdigit():
             d = datetime.fromisoformat(t.strip().replace("Z", "+00:00"))
@@ -155,7 +155,7 @@ def instant(t):
 
 
 def fin_taf(texte):
-    """Heure de fin de la prévision de l'aéroport (TAF) : elle ne couvre que les 24 à 30 prochaines heures."""
+    """End time of the airport forecast (TAF): it only covers the next 24 to 30 hours."""
     try:
         donnees = json.loads(texte)
     except (TypeError, ValueError):
@@ -171,19 +171,19 @@ def fin_taf(texte):
 
 
 def lire_prevision(texte, maintenant=None, fin_aeroport=None, risque_aeroport=False):
-    """Prévision à 7 jours de la zone (périodes de 12 h) : renvoie (périodes à signaler, message d'erreur ou None).
-    - Les risques faibles (« Slight Chance ») ne sont pas signalés ; « Chance » (30 à 50 %) est écrit « possible ».
-    - Les périodes déjà terminées ne sont pas signalées.
-    - Le jour et la nuit d'une même date, avec les mêmes risques, tiennent sur une ligne.
-    - Si la prévision de l'aéroport (TAF) couvre la période et ne signale rien, on le dit : le risque n'est pas confirmé.
-      Sans cette précision, le mail annonce un orage et dit en même temps qu'aucun orage n'est prévu."""
+    """7-day area forecast (12-hour periods): returns (periods to report, error message or None).
+    - Low risks ("Slight Chance") are not reported; "Chance" (30 to 50%) is written "possible".
+    - Periods already over are not reported.
+    - Day and night of the same date, with the same risks, fit on one line.
+    - If the airport forecast (TAF) covers the period and reports nothing, we say so: the risk is not confirmed.
+      Without this detail, the e-mail announces a thunderstorm and says at the same time that none is forecast."""
     if not (texte or "").strip():
-        return [], None  # nœud absent : rien à dire
+        return [], None  # node missing: nothing to say
     try:
         periodes = json.loads(texte)["properties"]["periods"]
     except (TypeError, ValueError, KeyError):
         return [], "7-day forecast unavailable"
-    groupes = []  # [date, noms, risques, prob max, possible, non confirmé, textes NWS]
+    groupes = []  # [date, names, risks, max prob, possible, not confirmed, NWS texts]
     for p in periodes if isinstance(periodes, list) else []:
         if not isinstance(p, dict):
             continue
@@ -195,7 +195,7 @@ def lire_prevision(texte, maintenant=None, fin_aeroport=None, risque_aeroport=Fa
             continue
         fin = instant(p.get("endTime"))
         if maintenant is not None and fin is not None and fin <= maintenant:
-            continue  # période passée
+            continue  # past period
         debut = instant(p.get("startTime"))
         non_confirme = (not risque_aeroport and fin_aeroport is not None and debut is not None and debut < fin_aeroport)
         prob = (p.get("probabilityOfPrecipitation") or {}).get("value")
@@ -226,10 +226,10 @@ def lire_prevision(texte, maintenant=None, fin_aeroport=None, risque_aeroport=Fa
     return trouves, None
 
 
-# ---------- Alerte du matin : les faits rangés pour le mail (sortie « evenements ») ----------
-# Rien n'est ajouté aux API : on regroupe, on traduit les codes et on convertit les heures.
+# ---------- Morning alert: the facts sorted for the e-mail ("evenements" output) ----------
+# Nothing is added to the APIs: we group, translate the codes and convert the times.
 
-# Codes météo des prévisions d'aéroport (TAF, format METAR) -> mots simples
+# Weather codes of airport forecasts (TAF, METAR format) -> plain words
 CODES_INTENSITE = {"-": "light", "+": "heavy", "VC": "nearby"}
 CODES_DESCRIPTION = {"MI": "shallow", "PR": "partial", "BC": "patches of", "DR": "low drifting", "BL": "blowing",
                      "SH": "showers", "TS": "thunderstorm", "FZ": "freezing"}
@@ -241,7 +241,7 @@ CODES_AUTRES = {"BR": "mist", "FG": "fog", "FU": "smoke", "VA": "volcanic ash", 
 
 
 def groupe_en_mots(code):
-    """Un groupe de temps présent (« -SHRA », « VCTS », « FZFG ») en mots ; le code tel quel s'il est inconnu."""
+    """A present-weather group ("-SHRA", "VCTS", "FZFG") in words; the code as is if unknown."""
     c = (code or "").strip().upper()
     if c == "NSW":
         return "no significant weather"
@@ -275,14 +275,14 @@ def groupe_en_mots(code):
 
 
 def temps_en_mots(wx):
-    """« -SHRA VCTS » -> « light rain showers, thunderstorms nearby »."""
+    """'-SHRA VCTS' -> 'light rain showers, thunderstorms nearby'."""
     return ", ".join(groupe_en_mots(g) for g in str(wx or "").split() if g)
 
 
 def decalages(prevision):
-    """Décalage horaire de l'aéroport, lu dans la prévision à 7 jours du service météo américain : chaque période
-    donne son heure locale (« 2026-11-19T06:00:00-05:00 »). Pas de base de fuseaux horaires à installer, et le
-    changement d'heure est juste. Renvoie [(début UTC, fin UTC, décalage)] ; vide si la prévision manque."""
+    """Time offset of the airport, read in the 7-day forecast of the US weather service: each period
+    gives its local time ("2026-11-19T06:00:00-05:00"). No time-zone database to install, and
+    daylight saving time is right. Returns [(UTC start, UTC end, offset)]; empty if the forecast is missing."""
     try:
         periodes = json.loads(prevision)["properties"]["periods"]
     except (TypeError, ValueError, KeyError):
@@ -303,7 +303,7 @@ def decalages(prevision):
 
 
 def locale(d, decs):
-    """Heure locale de l'aéroport pour un instant UTC (la période NWS qui le contient, sinon la plus proche)."""
+    """Local airport time for a UTC instant (the NWS period that contains it, otherwise the closest one)."""
     if d is None or not decs:
         return None
     for debut, fin, dec in decs:
@@ -317,7 +317,7 @@ JOURS_COURTS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
 def creneau(debut, fin, decs, ap):
-    """« 19/11 15:00 to 20/11 01:00 UTC » et « Thu 19/11 10:00 to 20:00 MCO time » (même jour : la date une fois)."""
+    """'19/11 15:00 to 20/11 01:00 UTC' and 'Thu 19/11 10:00 to 20:00 MCO time' (same day: the date once)."""
     utc = f"{debut:%d/%m %H:%M} to {fin:%d/%m %H:%M} UTC" if debut and fin else "?"
     ld, lf = locale(debut, decs), locale(fin, decs)
     if ld is None or lf is None:
@@ -334,8 +334,8 @@ NATURE_TAF = {"TEMPO": "at times", "BECMG": "becoming", "INTER": "at times"}
 
 
 def taf_creneaux(texte):
-    """Périodes à risque de la prévision de l'aéroport, fusionnées quand le même risque continue sans pause.
-    Renvoie (liste de dict, erreur ou None)."""
+    """Risk periods of the airport forecast, merged when the same risk continues without a gap.
+    Returns (list of dict, error or None)."""
     try:
         donnees = json.loads(texte)
     except (TypeError, ValueError):
@@ -380,7 +380,7 @@ def taf_creneaux(texte):
 
 
 def detail_taf(c):
-    """« ceiling down to 700 ft, visibility 2 mi; light rain showers, thunderstorms nearby »."""
+    """'ceiling down to 700 ft, visibility 2 mi; light rain showers, thunderstorms nearby'."""
     morceaux = []
     if c["plafonds"]:
         bas = min(c["plafonds"])
@@ -404,8 +404,8 @@ def certitude_taf(c):
 
 
 def nws_creneaux(texte, maintenant=None, fin_aeroport=None, risque_aeroport=False):
-    """Périodes à risque de la prévision à 7 jours, fusionnées quand le même risque continue d'une période à la
-    suivante (ce soir, demain, demain soir…). Mêmes filtres que lire_prevision."""
+    """Risk periods of the 7-day forecast, merged when the same risk continues from one period to the
+    next (tonight, tomorrow, tomorrow night…). Same filters as lire_prevision."""
     if not (texte or "").strip():
         return [], None
     try:
@@ -449,7 +449,7 @@ def nws_creneaux(texte, maintenant=None, fin_aeroport=None, risque_aeroport=Fals
 
 
 def niveau_de_risque(programmes, taf, nws):
-    """High / Medium / Low, d'après des règles fixes (docs/ALERTE_DU_MATIN.md)."""
+    """High / Medium / Low, from fixed rules (docs/ALERTE_DU_MATIN.md)."""
     if programmes:
         return "High", "FAA program or delay at the airport right now"
     for c in taf:
@@ -470,7 +470,7 @@ def niveau_de_risque(programmes, taf, nws):
 
 
 def construire_evenements(ap, programmes, err_faa, err_meteo, err_7j, taf, nws, decs):
-    """Le dictionnaire de la sortie « evenements » (mis en JSON dans main)."""
+    """The dictionary of the "evenements" output (turned into JSON in main)."""
     if err_faa:
         faa = {"etat": "unavailable", "lignes": [f"{err_faa[0].upper()}{err_faa[1:]}."]}
     elif programmes:
@@ -501,8 +501,8 @@ def construire_evenements(ap, programmes, err_faa, err_meteo, err_7j, taf, nws, 
                        "detail": " / ".join(x.lower() for x in c["courts"]).capitalize(), "pluie": pluie})
     lignes.sort(key=lambda l: l["debut"] or "9999")
 
-    # Actions : les phrases approuvées, liées aux créneaux concernés (heure locale, sinon UTC).
-    # Ordre : FAA, orages, neige ou verglas, prévision à 7 jours, plafond bas ; 4 actions au plus.
+    # Actions: the approved sentences, tied to the time slots concerned (local time, otherwise UTC).
+    # Order: FAA, thunderstorms, snow or ice, 7-day forecast, low ceiling; 4 actions at most.
     def quand(c):
         utc, loc = creneau(c["debut"], c["fin"], decs, ap)
         return loc or utc
@@ -545,10 +545,10 @@ MOIS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 
 def main(aeroport: str, taf: str, faa: str, mois: float = 0, aujourd_hui: str = "", prevision: str = "",
          langue: str = "en") -> dict:
-    """mois : le mois de la fiche. Les données en direct ne valent que pour aujourd'hui : si la fiche porte sur un
-    autre mois (juillet alors qu'on est en novembre), on dit à l'IA de ne pas s'en servir.
-    aujourd_hui : date ISO, seulement pour les tests ; vide = la date du jour.
-    langue : langue du résumé pour le manager (« en » par défaut, « fr » pour le français)."""
+    """mois: the month of the briefing. Live data is only valid for today: if the briefing is about another
+    month (July while we are in November), we tell the AI not to use it.
+    aujourd_hui: ISO date, only for tests; empty = today's date.
+    langue: language of the summary for the manager ("en" by default, "fr" for French)."""
     anglais = not (langue or "").strip().lower().startswith("fr")
     ap = (aeroport or "").strip().upper()
     jour = datetime.fromisoformat(aujourd_hui) if aujourd_hui else datetime.now(timezone.utc)
@@ -612,6 +612,6 @@ def main(aeroport: str, taf: str, faa: str, mois: float = 0, aujourd_hui: str = 
                            f"({jour.day} {MOIS_EN[jour.month - 1]}). Do not mention today's conditions.",
                 "resume": resume, "evenements": evenements}
     resume = "\n".join(fr)
-    if anglais:  # même contenu que le bloc pour l'IA, sans l'en-tête ni la consigne
+    if anglais:  # same content as the block for the AI, without the header or the instruction
         resume = "\n".join([f"Live events at {ap} (FAA and official weather forecasts)"] + en[1:-1])
     return {"imprevu": "\n".join(en), "resume": resume, "alerte": alerte, "evenements": evenements}

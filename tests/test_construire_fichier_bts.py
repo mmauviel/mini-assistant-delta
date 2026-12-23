@@ -1,4 +1,4 @@
-"""Tests de construire_fichier_bts.py : le fichier des causes de retard refait à partir des vols (petit jeu inventé)."""
+"""Tests of construire_fichier_bts.py: the delay-cause file rebuilt from flights (small invented dataset)."""
 import sys
 from pathlib import Path
 
@@ -15,10 +15,10 @@ def vols():
     return pd.DataFrame([
         {**base, "ArrDel15": 1.0, "CarrierDelay": 30.0, "WeatherDelay": 0.0, "NASDelay": 10.0, "SecurityDelay": 0.0, "LateAircraftDelay": 0.0},
         {**base, "ArrDel15": 1.0, "CarrierDelay": 0.0, "WeatherDelay": 0.0, "NASDelay": 0.0, "SecurityDelay": 0.0, "LateAircraftDelay": 20.0},
-        {**base},                                         # à l'heure
-        {**base, "Cancelled": 1.0},                       # annulé : compté dans arr_flights, pas dans arr_del15
-        {**base, "Diverted": 1.0, "ArrDel15": None},      # dérouté : idem
-        {**base, "Operating_Airline": "9E", "ArrDel15": 1.0, "CarrierDelay": 15.0},  # régional : hors fichier
+        {**base},                                         # on time
+        {**base, "Cancelled": 1.0},                       # cancelled: counted in arr_flights, not in arr_del15
+        {**base, "Diverted": 1.0, "ArrDel15": None},      # diverted: same
+        {**base, "Operating_Airline": "9E", "ArrDel15": 1.0, "CarrierDelay": 15.0},  # regional: not in the file
     ])
 
 
@@ -28,7 +28,7 @@ def test_meme_definition_que_le_bts():
     assert len(t) == 1 and (r.year, r.month, r.airport, r.carrier) == (2026, 7, "MCO", "DL")
     assert r.arr_flights == 5 and r.arr_del15 == 2 and r.arr_cancelled == 1 and r.arr_diverted == 1
     assert r.carrier_ct == 0.75 and r.nas_ct == 0.25 and r.late_aircraft_ct == 1 and r.weather_ct == 0
-    assert r.arr_delay == 60  # 30 + 10 + 20 minutes, sans le vol régional
+    assert r.arr_delay == 60  # 30 + 10 + 20 minutes, without the regional flight
     assert r.airport_name == "Orlando, FL: Orlando International"
 
 

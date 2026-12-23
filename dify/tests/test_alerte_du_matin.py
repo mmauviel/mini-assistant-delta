@@ -1,5 +1,5 @@
-"""Tests des 6 améliorations du mail « Alerte du matin » (sortie « evenements » du nœud imprévu + nœud mail),
-sur le cas réel de MCO du 18-19 novembre 2026."""
+"""Tests of the 6 improvements of the "Morning alert" e-mail ("evenements" output of the imprévu node + mail node),
+on the real MCO case of 18-19 November 2026."""
 import importlib.util
 import json
 import re
@@ -32,14 +32,14 @@ def test_codes_meteo_en_mots():
     assert imprevu.temps_en_mots("+TSRA") == "heavy thunderstorm with rain"
     assert imprevu.temps_en_mots("FZRA FZFG") == "freezing rain, freezing fog"
     assert imprevu.temps_en_mots("VCSH") == "showers nearby"
-    assert imprevu.temps_en_mots("XYZQ") == "XYZQ"  # code inconnu : laissé tel quel, rien d'inventé
+    assert imprevu.temps_en_mots("XYZQ") == "XYZQ"  # unknown code: left as is, nothing invented
 
 
 def test_creneaux_qui_se_suivent_fusionnes():
     taf, err = imprevu.taf_creneaux(ex.TAF)
     assert err is None
     orages = [c for c in taf if "thunderstorm" in c["risques"]]
-    assert len(orages) == 1  # 15:00-18:00 puis 18:00-01:00 = un seul créneau
+    assert len(orages) == 1  # 15:00-18:00 then 18:00-01:00 = a single time slot
     assert f"{orages[0]['debut']:%d/%m %H:%M}" == "19/11 15:00" and f"{orages[0]['fin']:%d/%m %H:%M}" == "20/11 01:00"
     nws, _ = imprevu.nws_creneaux(ex.NWS)
     assert len(nws) == 1 and nws[0]["noms"] == ["Tonight (18/11)", "Thursday (19/11)", "Thursday Night (19/11)", "Friday (20/11)"]
@@ -49,7 +49,7 @@ def test_heure_locale_a_cote_de_l_utc():
     ev = json.loads(evenements())
     orage = [l for l in ev["lignes"] if l["source"] == "TAF" and l["risque"] == "thunderstorm"][0]
     assert orage["quand_utc"] == "19/11 15:00 to 20/11 01:00 UTC"
-    assert orage["quand_local"] == "Thu 19/11 10:00 to 20:00 MCO time"  # Orlando = UTC-5 en novembre
+    assert orage["quand_local"] == "Thu 19/11 10:00 to 20:00 MCO time"  # Orlando = UTC-5 in November
     plafond = [l for l in ev["lignes"] if "ceiling 900 ft" in l["detail"]][0]
     assert plafond["quand_local"] == "Thu 19/11 03:00 to 10:00 MCO time"
 
@@ -71,13 +71,13 @@ def test_une_seule_liste_avec_la_source_et_faa_en_tete():
 
 
 def test_niveau_de_risque():
-    assert json.loads(evenements())["niveau"] == "High"  # orage dans la prévision de l'aéroport
+    assert json.loads(evenements())["niveau"] == "High"  # thunderstorm in the airport forecast
     calme = json.dumps([{"fcsts": [{"timeFrom": "2026-11-18T23:00:00Z", "timeTo": "2026-11-20T00:00:00Z",
                                     "visib": "6+", "clouds": [{"cover": "OVC", "base": 800}]}]}])
-    assert json.loads(evenements(taf=calme, nws=""))["niveau"] == "Medium"  # plafond bas seulement
+    assert json.loads(evenements(taf=calme, nws=""))["niveau"] == "Medium"  # low ceiling only
     chance = ex.NWS.replace("Showers And Thunderstorms", "Chance Showers And Thunderstorms")
     sans_taf = json.dumps([{"fcsts": []}])
-    assert json.loads(evenements(taf=sans_taf, nws=chance))["niveau"] == "Low"  # « possible » seulement
+    assert json.loads(evenements(taf=sans_taf, nws=chance))["niveau"] == "Low"  # "possible" only
     faa = ("<AIRPORT_STATUS_INFORMATION><Delay_type><Ground_Stop_List><Program><ARPT>MCO</ARPT><Reason>wx</Reason>"
            "<End_Time>5 pm</End_Time></Program></Ground_Stop_List></Delay_type></AIRPORT_STATUS_INFORMATION>")
     ev = json.loads(evenements(taf=sans_taf, faa=faa, nws=""))
@@ -94,10 +94,10 @@ def test_actions_liees_aux_creneaux():
 def test_mail_sans_doublon_et_stylise():
     out = mail.main(aeroport="MCO", ia=PHRASE, evenements=evenements(), aujourd_hui="2026-11-19")
     h = out["html"]
-    assert "\n" not in h and not re.search(r"[*`\[\]]", h)  # passe le plugin Email (Convert to HTML)
+    assert "\n" not in h and not re.search(r"[*`\[\]]", h)  # goes through the Email plugin (Convert to HTML)
     assert "High risk" in h and "#C01933" in h and "FAA live status" in h
-    assert h.count("Thu 19/11 10:00 to 20:00") == 1 + 2  # une ligne dans la liste + deux actions
-    assert "Live events" not in h  # l'ancien bloc en double a disparu
+    assert h.count("Thu 19/11 10:00 to 20:00") == 1 + 2  # one line in the list + two actions
+    assert "Live events" not in h  # the old duplicate block is gone
     assert "Thunderstorms are forecast on Thursday 19/11." in h and "Alert MCO:" not in h
     assert out["apercu"].startswith("High risk:")
     t = out["texte"]

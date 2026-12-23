@@ -49,7 +49,7 @@ All data is public and free. The repository can be public: it contains no secret
 1. Create an empty **public** repository on GitHub and put this whole folder in it ("Add file" → "Upload files" button, or `git push`).
 2. **Actions** tab: allow workflows if GitHub asks.
 3. **Settings** → **Actions** → **General** → **Workflow permissions**: tick "Read and write permissions", so that the update can save `donnees/`.
-4. To test right away: **Actions** → "Mise à jour des données" (data update) → **Run workflow**. The first run is the longest (45 months of flights, weather for 161 airports).
+4. To test right away: **Actions** → "Data update" → **Run workflow**. The first run is the longest (45 months of flights, weather for 161 airports).
 5. In Dify, follow `dify/GUIDE_DIFY.md`.
 
 ### What never goes on GitHub
@@ -130,7 +130,7 @@ Toutes les données sont publiques et gratuites. Le dépôt peut être public : 
 1. Créer un dépôt **public** vide sur GitHub et y déposer tout ce dossier (bouton « Add file » → « Upload files », ou `git push`).
 2. Onglet **Actions** : autoriser les workflows si GitHub le demande.
 3. Onglet **Settings** → **Actions** → **General** → **Workflow permissions** : cocher « Read and write permissions », pour que la mise à jour puisse enregistrer `donnees/`.
-4. Pour tester tout de suite : **Actions** → « Mise à jour des données » → **Run workflow**. Le premier lancement est le plus long (45 mois de vols, 161 aéroports de météo).
+4. Pour tester tout de suite : **Actions** → « Data update » (mise à jour des données) → **Run workflow**. Le premier lancement est le plus long (45 mois de vols, 161 aéroports de météo).
 5. Dans Dify, suivre `dify/GUIDE_DIFY.md`.
 
 ### Ce qui ne va jamais sur GitHub

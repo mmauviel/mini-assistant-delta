@@ -1,9 +1,9 @@
-# Nœud « Code » de Dify n° 1 (avant les requêtes HTTP) : code IATA de l'aéroport (MCO) → code OACI (KMCO) et coordonnées.
-# - L'API météo aviationweather.gov (prévisions TAF de l'aéroport) attend le code OACI.
-# - L'API du service météo américain api.weather.gov (prévisions à 7 jours) attend la latitude et la longitude.
-# La table couvre les 161 aéroports Delta du fichier BTS (source : base airportsdata). Attention, le code OACI n'est pas
-# toujours K + IATA : Alaska, Hawaï, îles, et Kalispell (FCA → KGPI).
-# Entrée : aeroport. Sorties : aeroport (en majuscules, nettoyé), icao, lat, lon (texte, 4 décimales, pour l'URL).
+# Dify "Code" node no. 1 (before the HTTP requests): IATA airport code (MCO) → ICAO code (KMCO) and coordinates.
+# - The aviationweather.gov weather API (airport TAF forecasts) expects the ICAO code.
+# - The US weather service API api.weather.gov (7-day forecasts) expects latitude and longitude.
+# The table covers the 161 Delta airports of the BTS file (source: airportsdata database). Note: the ICAO code is not
+# always K + IATA: Alaska, Hawaii, islands, and Kalispell (FCA → KGPI).
+# Input: aeroport. Outputs: aeroport (upper case, cleaned), icao, lat, lon (text, 4 decimals, for the URL).
 AEROPORTS = {
     "ABE": ("KABE", 40.6524, -75.4404), "ABQ": ("KABQ", 35.0389, -106.6083), "AGS": ("KAGS", 33.37, -81.9645),
     "ALB": ("KALB", 42.7491, -73.802), "ANC": ("PANC", 61.1741, -149.9981), "ATL": ("KATL", 33.6367, -84.4279),

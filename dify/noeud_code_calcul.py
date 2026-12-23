@@ -1,33 +1,33 @@
-# Code à coller dans le nœud « Code » (Python 3) de Dify : tout le calcul du mini-assistant se fait ici.
-# C'est etape7_mini_assistant.py réécrit sans pandas (Dify ne l'a pas forcément), avec seulement la bibliothèque standard.
+# Code to paste into the Dify "Code" node (Python 3): all the mini-assistant's calculation happens here.
+# It is etape7_mini_assistant.py rewritten without pandas (Dify may not have it), with the standard library only.
 #
-# Entrées du nœud :
-#   bts     : texte du fichier BTS des causes de retard (Airline_Delay_Cause.csv), lu par un Extracteur de documents
-#   suivi   : texte du fichier de suivi des avions et de la météo (delta_monthly_airport_full.csv) ; vide = sans suivi
-#   aeroport: code de l'aéroport (MCO, ATL…)
-#   mois    : 1 à 12 pour la fiche du mois, 0 pour le bilan annuel (les 12 mois, à lancer en octobre)
-#   langue  : "en" (par défaut) ou "fr" : langue de la fiche et de la réponse de l'IA (le prompt est toujours en anglais)
-# Sorties : fiche (la fiche du mini-assistant) et prompt (les chiffres du prompt 3 + les consignes pour l'IA, version Dify 2).
-# L'Extracteur de documents peut rendre un CSV tel quel ou sous forme de tableau Markdown : les deux sont lus.
+# Node inputs:
+#   bts     : text of the BTS delay-cause file (Airline_Delay_Cause.csv), read by a Document Extractor
+#   suivi   : text of the aircraft tracking and weather file (delta_monthly_airport_full.csv); empty = no tracking
+#   aeroport: airport code (MCO, ATL…)
+#   mois    : 1 to 12 for the monthly briefing, 0 for the yearly review (the 12 months, to run in October)
+#   langue  : "en" (default) or "fr": language of the briefing and of the AI's answer (the prompt is always in English)
+# Outputs: fiche (the mini-assistant's briefing) and prompt (the numbers of prompt 3 + the instructions for the AI, Dify version 2).
+# The Document Extractor can return a CSV as is or as a Markdown table: both are read.
 import csv
 import io
 import math
 
-SEUIL = 25  # % de vols en retard au-dessus duquel on parle de perturbation forte
+SEUIL = 25  # % of delayed flights above which we talk about strong disruption
 CAUSES_COLS = ["carrier_ct", "late_aircraft_ct", "nas_ct", "weather_ct"]
 SUIVI_COLS = ["Carrier_ct", "NAS_ct", "Weather_ct", "Security_ct", "Unresolved_ct"]
 VIDES = ("", "nan", "NaN", "None", "null")
-# Coût des retards : minutes de retard à l'arrivée (colonne arr_delay du BTS) × coût moyen d'une minute de vol des
-# compagnies américaines, publié par Airlines for America (A4A) : 98,41 $ en 2025 (équipage 37,01, carburant 29,34,
-# maintenance 18,35, avion 9,76, autres 3,95). https://airlines.org/dataset/u-s-passenger-carrier-delay-costs/
-# Estimation grossière : une minute d'attente au sol coûte moins qu'une minute de vol, et les coûts pour les passagers
-# (correspondances manquées, hôtels) ne sont pas comptés. Sans colonne arr_delay dans le fichier, pas de ligne de coût.
+# Cost of delays: arrival delay minutes (BTS column arr_delay) × average cost of one minute of flight for
+# US airlines, published by Airlines for America (A4A): $98.41 in 2025 (crew 37.01, fuel 29.34,
+# maintenance 18.35, aircraft 9.76, other 3.95). https://airlines.org/dataset/u-s-passenger-carrier-delay-costs/
+# Rough estimate: one minute of waiting on the ground costs less than one minute of flight, and costs for passengers
+# (missed connections, hotels) are not counted. Without an arr_delay column in the file, no cost line.
 COUT_MINUTE = 98.41
 SOURCE_COUT = "A4A 2025"
 
 
 def lire_table(texte):
-    """Lit un CSV, ou le tableau Markdown que l'Extracteur de documents de Dify fabrique à partir d'un CSV."""
+    """Reads a CSV, or the Markdown table that Dify's Document Extractor builds from a CSV."""
     lignes = [l for l in (texte or "").splitlines() if l.strip()]
     if not lignes:
         return []
@@ -36,12 +36,12 @@ def lire_table(texte):
         for l in lignes:
             cells = [c.strip() for c in l.strip().strip("|").split("|")]
             if all(c and set(c) <= set("-: ") for c in cells):
-                continue  # ligne de séparation |---|---|
+                continue  # separator line |---|---|
             rows.append(cells)
     else:
         rows = list(csv.reader(io.StringIO("\n".join(lignes))))
     entete = rows[0]
-    if entete and entete[0] == "":  # colonne d'index ajoutée par certains exports
+    if entete and entete[0] == "":  # index column added by some exports
         rows = [r[1:] for r in rows]
         entete = rows[0]
     return [dict(zip(entete, r)) for r in rows[1:]]
@@ -56,7 +56,7 @@ def somme(rows, col):
 
 
 def div(a, b):
-    """Division comme pandas : 0/0 donne nan, x/0 donne l'infini (au lieu d'une erreur)."""
+    """Division like pandas: 0/0 gives nan, x/0 gives infinity (instead of an error)."""
     if b:
         return a / b
     return math.nan if a == 0 else math.copysign(math.inf, a)
@@ -67,7 +67,7 @@ def a_les_minutes(rows):
 
 
 def dollars(x, EN):
-    """1 234 567 $ → « $1.2 M » (anglais) ou « 1,2 M$ » (français)."""
+    """$1,234,567 → "$1.2 M" (English) or "1,2 M$" (French)."""
     if x >= 1e6:
         t = f"{x / 1e6:.1f} M"
     else:
@@ -76,7 +76,7 @@ def dollars(x, EN):
 
 
 def cout_par_an(rows):
-    """Coût estimé des retards par année ({année: dollars}) pour des lignes d'un même mois et d'un même aéroport."""
+    """Estimated cost of delays per year ({year: dollars}) for rows of the same month and the same airport."""
     return {y: somme([r for r in rows if r["year"] == y], "arr_delay") * COUT_MINUTE
             for y in sorted({r["year"] for r in rows})}
 
@@ -108,7 +108,7 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
     PERIODE = T(f"{COURT_FR[m0 - 1]} {y0} - {COURT_FR[m1 - 1]} {y1}", f"{COURT_EN[m0 - 1]} {y0} - {COURT_EN[m1 - 1]} {y1}")
     PERIODE_PROMPT = f"{LONG_EN[m0 - 1]} {y0} to {LONG_EN[m1 - 1]} {y1}"
 
-    # 1. REPÉRER
+    # 1. SPOT
     am = [r for r in a if r["month"] == MOIS]
     if not am:
         msg = f"Pas de vols Delta à {AP} ce mois-là dans le fichier"
@@ -123,10 +123,10 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
     n_fort = sum(haut)
     recurrent = n_fort == len(taux_an)
     a_risque = not recurrent and ((len(haut) >= 2 and haut[-1] and haut[-2]) or n_fort > len(haut) / 2)
-    normal = n_fort == 0  # jamais au-dessus du seuil : un mois normal (comme dans le bilan annuel)
+    normal = n_fort == 0  # never above the threshold: a normal month (as in the yearly review)
     cout = cout_par_an(am) if a_les_minutes(am) else {}
 
-    # 2. EXPLIQUER : causes du mois contre la moyenne de tous les mois de l'aéroport
+    # 2. EXPLAIN: causes of the month against the average of all the airport's months
     def parts(rows):
         vols = somme(rows, "arr_flights")
         return {c: div(somme(rows, c), vols) * 100 for c in CAUSES}
@@ -134,7 +134,7 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
     hausse = {c: m[c] - calme[c] for c in CAUSES}
     ecart = {c: round(m[c], 1) - round(calme[c], 1) for c in CAUSES}
     principale = max(hausse, key=hausse.get)
-    aucune_hausse = round(hausse[principale], 1) <= 0  # aucune cause au-dessus de la moyenne de l'aéroport
+    aucune_hausse = round(hausse[principale], 1) <= 0  # no cause above the airport's average
     del15 = somme(am, "arr_del15")
     cmin = div(somme(am, "carrier_ct"), del15) * 100
     cmax = div(somme(am, "carrier_ct") + somme(am, "late_aircraft_ct"), del15) * 100
@@ -149,7 +149,7 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
                      "max": div(somme(v, "Carrier_ct") + somme(v, "Unresolved_ct"), tot) * 100,
                      "meteo": div(somme(v, "nas_min_wx_either"), somme(v, "NASDelay")) * 100}
 
-    # 3. PLANIFIER : une réponse type par cause (règles du groupe)
+    # 3. PLAN: one standard response per cause (group rules)
     REPONSES = {
         "carrier_ct": T("Renforcer les équipages et les équipes au sol de réserve, et vérifier la maintenance avant le mois concerné.",
                         "Reinforce standby crews and ground staff, and bring maintenance checks forward before the month."),
@@ -160,14 +160,14 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
         "weather_ct": T("Surveiller les alertes météo et préparer un plan d'annulations ciblées.",
                         "Monitor weather alerts and prepare a targeted cancellation plan."),
     }
-    # Retards surtout externes (toute la fourchette contrôlée par Delta sous 50 %) : pas d'action équipage / maintenance,
-    # et l'action « système aérien » est toujours proposée. Sans ce filtre, l'IA devait choisir 2 actions dans une liste
-    # où l'une lui était interdite (test de comparaison des IA du 15 novembre 2026, SFO en juillet).
+    # Delays mostly external (whole range controlled by Delta below 50%): no crew / maintenance action,
+    # and the "aviation system" action is always offered. Without this filter, the AI had to choose 2 actions from a list
+    # where one was forbidden to it (AI comparison test of 15 November 2026, SFO in July).
     externe = (suivi["max"] if suivi is not None else cmax) < 50
     ordre = [c for c in sorted(CAUSES, key=lambda c: hausse[c], reverse=True)
              if hausse[c] > 0 and not (externe and c == "carrier_ct")][:2]
     if externe and "nas_ct" not in ordre:
-        ordre = ordre[:1] + ["nas_ct"]  # garde la cause qui monte le plus, puis l'action « système aérien »
+        ordre = ordre[:1] + ["nas_ct"]  # keeps the cause that rises the most, then the "aviation system" action
     ordre = ordre or [principale]
     REPONSE_METEO = T("Suivre les prévisions d'orages aux heures d'arrivée et prévenir les passagers dès l'alerte : ici, plus de la moitié du retard « système aérien » vient du mauvais temps.",
                       "Track storm forecasts at arrival times and warn passengers as soon as an alert is issued: here, over half of air-system delay comes from bad weather.")
@@ -176,7 +176,7 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
     CAUSE_METEO_FR = ", en grande partie liés aux conditions météorologiques" if meteo else ""
     CAUSE_METEO_EN = ", largely due to weather conditions" if meteo else ""
 
-    # Sortie : la fiche
+    # Output: the briefing
     mois = NOMS_MOIS[MOIS - 1]
     L = [f"# {T('Fiche opérationnelle', 'Operational briefing')}{SEP}{AP}, {mois}", f"_{nom}_", "",
          f"## 1. {T('Repérer', 'Detect')}"]
@@ -250,7 +250,7 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
                 f"_Figures computed from the BTS file ({PERIODE})" + ("; aircraft tracing and weather: step 8" if suivi is not None else "") + ". Responses and message: group proposals, to be validated by a manager._")]
     fiche = "\n".join(L)
 
-    # Le prompt 3 (toujours en anglais), avec les chiffres calculés ci-dessus
+    # Prompt 3 (always in English), with the numbers calculated above
     CAUSES_EN = {"carrier_ct": "airline", "late_aircraft_ct": "late-arriving aircraft",
                  "nas_ct": "national aviation system", "weather_ct": "extreme weather"}
     mois_en = LONG_EN[MOIS - 1]
@@ -270,9 +270,9 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
               f"- Weather inside the \"national aviation system\" cause: {suivi['meteo']:.0f}% of its delay minutes happened during thunderstorms or low cloud at the airport."]
     else:
         D += [f"- Share of delays Delta controls (monthly file only): between {cmin:.0f}% and {cmax:.0f}%."]
-    # Consignes du prompt pour Dify (version 2) : les chiffres (DATA) sont ceux de etape7, les consignes sont
-    # resserrées après le premier test dans Dify (statistiques dans le message aux passagers, suggestions vagues,
-    # 25,2 % appelé « seuil »). L'IA choisit ses actions dans la liste du groupe et part du message déjà validé.
+    # Prompt instructions for Dify (version 2): the numbers (DATA) are those of etape7, the instructions are
+    # tightened after the first test in Dify (statistics in the passenger message, vague suggestions,
+    # 25.2% called "threshold"). The AI chooses its actions from the group's list and starts from the approved message.
     ACTIONS_EN = {
         "carrier_ct": "Reinforce standby crews and ground staff, and bring maintenance checks forward before the month.",
         "late_aircraft_ct": "Add buffers between rotations of aircraft passing through this airport, and track late aircraft in real time "
@@ -280,7 +280,7 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
         "nas_ct": "Prepare rebookings, coordinate with air traffic control and warn passengers earlier (Delta does not control this cause).",
         "weather_ct": "Monitor weather alerts and prepare a targeted cancellation plan.",
     }
-    if aucune_hausse:  # action de repli : elle ne répond à aucune hausse, donc pas de chiffre à viser (sinon « 0.5% » sans aucun sens)
+    if aucune_hausse:  # fallback action: it answers no increase, so no number to target (otherwise a meaningless "0.5%")
         actions = [f"- {ACTIONS_EN[c]} (fallback action: no cause rises above the airport's average in {mois_en})" for c in ordre]
     else:
         bornes = (suivi["min"], suivi["max"]) if suivi is not None else (cmin, cmax)
@@ -290,7 +290,7 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
     if meteo:
         actions += [f"- Track storm forecasts at arrival times and warn passengers as soon as an alert is issued "
                     f"(addresses: bad weather, {suivi['meteo']:.0f}% of air-system delay minutes)."]
-    n_sugg = min(2, len(actions))  # jamais plus de suggestions que d'actions approuvées (sinon l'IA en répète une)
+    n_sugg = min(2, len(actions))  # never more suggestions than approved actions (otherwise the AI repeats one)
     les = "Both suggestions" if n_sugg == 2 else "The suggestion"
     if recurrent:
         quand_en = f"{les} {'are' if n_sugg == 2 else 'is'} part of a plan prepared before {mois_en}: say \"before {mois_en}\" as the timing."
@@ -355,8 +355,8 @@ def analyse(bts, suivi_txt, AP, MOIS, EN):
 
 
 def bilan_annuel(bts, AP, EN):
-    """mois = 0 : les 12 mois de l'aéroport d'un coup, pour repérer les mois à préparer l'année suivante
-    (à lancer en octobre : créneaux FAA et programme d'été se décident à ce moment-là)."""
+    """mois = 0: the 12 months of the airport at once, to spot the months to prepare for the following year
+    (to run in October: FAA slots and the summer schedule are decided at that time)."""
     T = lambda f, e: e if EN else f
     N = lambda x: f"{x:.1f}" if EN else f"{x:.1f}".replace(".", ",")
     P = "%" if EN else " %"
@@ -386,7 +386,7 @@ def bilan_annuel(bts, AP, EN):
         n = sum(haut)
         niveau = "recurring" if n == len(haut) else "at risk" if ((len(haut) >= 2 and haut[-1] and haut[-2]) or n > len(haut) / 2) \
             else "one-off" if n else "normal"
-        prepa = (M - 4) % 12 + 1  # préparer 3 mois avant : le 1er du mois M-3
+        prepa = (M - 4) % 12 + 1  # prepare 3 months before: on the 1st of month M-3
         lignes.append((M, taux, reseau, niveau, n, prepa))
         if minutes:
             c = cout_par_an(am)
@@ -443,13 +443,13 @@ def bilan_annuel(bts, AP, EN):
 
 
 def main(bts: str, suivi: str, aeroport: str, mois: float, langue: str = "en") -> dict:
-    """mois = 1 à 12 : la fiche du mois ; mois = 0 : le bilan annuel des 12 mois."""
+    """mois = 1 to 12: the monthly briefing; mois = 0: the yearly review of the 12 months."""
     AP = (aeroport or "").strip().upper()
     try:
         MOIS = int(mois)
     except (TypeError, ValueError):
         MOIS = -1
-    EN = str(langue or "").strip().lower() != "fr"  # anglais sauf si « fr » est demandé
+    EN = str(langue or "").strip().lower() != "fr"  # English unless "fr" is requested
     if MOIS == 0:
         fiche, prompt = bilan_annuel(bts, AP, EN)
         return {"fiche": fiche, "prompt": prompt}

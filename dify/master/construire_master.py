@@ -1,10 +1,10 @@
-"""Construit le modèle de Chatflow « Delta Flight IQ » (master workflow) à importer dans Dify.
+"""Builds the "Delta Flight IQ" Chatflow template (master workflow) to import into Dify.
 
-Le fichier produit, delta_flight_iq_master.yml, est écrit par ce script et non exporté depuis Dify : il ne contient
-aucune clé, aucune adresse mail et aucune variable d'environnement. Le code des deux nœuds Code est recopié depuis
-dify/noeud_code_routeur.py et dify/noeud_code_reponse.py, pour qu'il n'y ait qu'une seule version de chaque.
+The file produced, delta_flight_iq_master.yml, is written by this script and not exported from Dify: it contains
+no key, no e-mail address and no environment variable. The code of the two Code nodes is copied from
+dify/noeud_code_routeur.py and dify/noeud_code_reponse.py, so that there is only one version of each.
 
-Usage : python dify/master/construire_master.py   (un test vérifie que le .yml est à jour)
+Usage: python dify/master/construire_master.py   (a test checks that the .yml is up to date)
 """
 from pathlib import Path
 
@@ -99,7 +99,7 @@ def construire():
         mise_en_forme, reponse = f"forme_{cas}", f"reponse_{cas}"
         noeuds.append(noeud(mise_en_forme, 1530, y, {
             "title": titre, "type": "code", "code_language": "python3", "code": code("noeud_code_reponse.py"),
-            # « resultat » est relié dans Dify à la sortie `text` de l'outil inséré juste avant (voir le guide).
+            # "resultat" is connected in Dify to the `text` output of the tool inserted just before (see the guide).
             "variables": [{"variable": "resultat", "value_selector": []},
                           {"variable": "message", "value_selector": ["routeur", "message"]}],
             "outputs": {"reponse": sortie("string")},
@@ -139,7 +139,7 @@ def construire():
 
 
 class _Dumper(yaml.SafeDumper):
-    """Écrit les textes de plusieurs lignes (le code des nœuds) en bloc lisible « | »."""
+    """Writes multi-line texts (the node code) as a readable "|" block."""
 
 
 def _texte_long(dumper, valeur):
@@ -158,4 +158,4 @@ def texte():
 
 if __name__ == "__main__":
     SORTIE.write_text(texte(), encoding="utf-8")
-    print(f"Écrit : {SORTIE}")
+    print(f"Written: {SORTIE}")

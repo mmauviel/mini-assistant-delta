@@ -1,4 +1,4 @@
-# Tests du nœud « contrôle des chiffres » (hallucinations de l'IA).
+# Tests of the "number check" node (AI hallucinations).
 import importlib.util
 from pathlib import Path
 
@@ -21,7 +21,7 @@ def test_tout_est_dans_les_donnees():
 
 def test_difference_juste_permise_fausse_reperee():
     assert "all" in controle.main("* Gap: 17.6 - 15.8 = 1.8 points.\n* Rate 17,6 %", PROMPT)["number_check"]
-    # différence négative (« 8.8 - 10.8 = -2.0 ») : juste
+    # negative difference ("8.8 - 10.8 = -2.0"): correct
     assert "all" in controle.main("* Gap: 8.8 - 10.8 = -2.0 points.", PROMPT)["number_check"]
     assert "wrong" in controle.main("* Gap: 8.8 - 10.8 = 2.0 points.", PROMPT)["number_check"]
     out = controle.main("* Gap: 17.6 - 15.8 = 2.8 points.", PROMPT)["number_check"]
@@ -42,7 +42,7 @@ def test_zeros_et_fiche():
 
 
 def test_titres_en_gras_et_numeros_de_suggestion_ne_sont_pas_des_chiffres():
-    # Faux positifs vus pendant la comparaison des IA (15 novembre 2026)
+    # False positives seen during the AI comparison (15 November 2026)
     ia = ("**1. Facts**\n- 2025 = 17.6%\n**2. Interpretation**\n### 3. Suggestions\n"
           "- Suggestion 1 and Suggestion 2 are recommendations.\n- Suggestions 1 and 2 come from the list.\n"
           "- 17.6%: DATA lines 8 and 9.")
