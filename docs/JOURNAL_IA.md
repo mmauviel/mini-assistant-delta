@@ -6,7 +6,7 @@
 
 **Part 3 and Part 4 of the Delta Air Lines group project (Team 4) · Maeva Mauviel · 3 November to 15 November 2026**
 
-This log shows how the AI was used, tested and corrected, not only what it produced. Sections 1 to 6 cover the method, the prompt versions, the model tests, the AI errors that were caught, the safeguards built into Delta Flight IQ and my own decisions. Section 7 lists the key steps. Every figure here comes from our working log, from [COMPARAISON_IA.md](COMPARAISON_IA.md) and from the files in this repository.
+This log shows how the AI was used, tested and corrected, not only what it produced. Sections 1 to 6 cover the method, the prompt versions, the model tests, the AI errors that were caught, the safeguards built into Delta Flight IQ and my own decisions. Section 7 lists the key steps. The code was built by vibe coding: I described each step in plain language (data, rules, checks, expected result), Claude wrote and adjusted the code, and I tested and corrected every result before keeping it. Every figure here comes from our working log, from [COMPARAISON_IA.md](COMPARAISON_IA.md) and from the files in this repository.
 
 ## 1. My method in four rules
 
@@ -163,7 +163,7 @@ Only the important steps are listed. For each one: what I did, the data the AI w
 
 **Parties 3 et 4 du projet de groupe Delta Air Lines (Team 4) · Maeva Mauviel · du 3 au 15 novembre 2026**
 
-Ce journal montre comment l'IA a été utilisée, testée et corrigée, pas seulement ce qu'elle a produit. Les sections 1 à 6 présentent la méthode, les versions du prompt, les tests des modèles, les erreurs d'IA repérées, les garde-fous intégrés à Delta Flight IQ et mes propres décisions. La section 7 liste les étapes clés. Chaque chiffre vient de notre journal de travail, de [COMPARAISON_IA.md](COMPARAISON_IA.md) et des fichiers de ce dépôt.
+Ce journal montre comment l'IA a été utilisée, testée et corrigée, pas seulement ce qu'elle a produit. Les sections 1 à 6 présentent la méthode, les versions du prompt, les tests des modèles, les erreurs d'IA repérées, les garde-fous intégrés à Delta Flight IQ et mes propres décisions. La section 7 liste les étapes clés. Le code a été construit en vibe coding : je décrivais chaque étape en langage courant (données, règles, vérifications, résultat attendu), Claude écrivait et ajustait le code, et je testais et corrigeais chaque résultat avant de le garder. Chaque chiffre vient de notre journal de travail, de [COMPARAISON_IA.md](COMPARAISON_IA.md) et des fichiers de ce dépôt.
 
 ## 1. Ma méthode en quatre règles
 
