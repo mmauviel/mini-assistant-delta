@@ -1,4 +1,4 @@
-"""Réponses d'API qui reproduisent l'alerte reçue à MCO le 18 novembre 2026 au soir (orages du 18 au 20/11)."""
+"""API answers that reproduce the alert received at MCO on the evening of 18 November 2026 (thunderstorms from 18 to 20/11)."""
 import json
 
 TAF = json.dumps([{"icaoId": "KMCO", "validTimeTo": "2026-11-20T00:00:00Z", "fcsts": [

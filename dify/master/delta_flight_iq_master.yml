@@ -216,27 +216,27 @@ workflow:
         type: code
         code_language: python3
         code: |
-          # Nœud « Code » du master workflow « Delta Flight IQ » (Chatflow) : vérifie ce que l'IA a compris de la question
-          # du manager et choisit le workflow à appeler.
-          #   route = "fiche"  → outil A (Fiche à la demande / On-demand briefing) avec aeroport, mois, langue
-          #   route = "alerte" → outil B en direct (Risk check, copie de l'Alerte du matin sans mail) avec aeroport
-          #   route = "aide"   → pas d'outil : le Chatflow répond avec `message` (aéroport manquant ou inconnu…)
+          # "Code" node of the "Delta Flight IQ" master workflow (Chatflow): checks what the AI understood of the manager's
+          # question and chooses the workflow to call.
+          #   route = "fiche"  → tool A (On-demand briefing / Fiche à la demande) with aeroport, mois, langue
+          #   route = "alerte" → live tool B (Risk check, copy of the Morning alert without e-mail) with aeroport
+          #   route = "aide"   → no tool: the Chatflow answers with `message` (missing or unknown airport…)
           #
-          # Sécurité : la question du manager ne va jamais telle quelle aux workflows A et B. Seuls un code d'aéroport de la
-          # liste des 161 aéroports Delta du fichier BTS et un mois entre 0 et 12 passent. Si l'IA de l'extracteur se trompe ou
-          # est manipulée (« ignore les consignes… »), le code refuse au lieu de transmettre.
+          # Security: the manager's question never goes as is to workflows A and B. Only an airport code from the
+          # list of the 161 Delta airports in the BTS file and a month between 0 and 12 get through. If the extractor's AI is wrong or
+          # is manipulated ("ignore the instructions…"), the code refuses instead of passing it on.
           #
-          # Entrées (venues du Parameter Extractor, toutes facultatives) :
-          #   question : la question du manager (sys.query), sert de secours si l'extracteur n'a rien rendu
-          #   aeroport : code IATA compris par l'IA (MCO), ou vide
-          #   mois     : 1 à 12 compris par l'IA, ou vide / 0
-          #   demande  : "briefing", "yearly", "risk" ou "unclear"
-          #   aujourd_hui : date ISO, seulement pour les tests (vide = aujourd'hui)
-          # Sorties : route, aeroport, mois (Number), langue (toujours "en"), message (texte en anglais pour le manager).
+          # Inputs (from the Parameter Extractor, all optional):
+          #   question : the manager's question (sys.query), used as a fallback if the extractor returned nothing
+          #   aeroport : IATA code understood by the AI (MCO), or empty
+          #   mois     : 1 to 12 understood by the AI, or empty / 0
+          #   demande  : "briefing", "yearly", "risk" or "unclear"
+          #   aujourd_hui : ISO date, only for tests (empty = today)
+          # Outputs: route, aeroport, mois (Number), langue (always "en"), message (text in English for the manager).
           import re
           from datetime import datetime, timezone
 
-          # Les 161 aéroports du fichier BTS de Delta (src/noms_aeroports.csv) : les mêmes que la table du nœud « OACI ».
+          # The 161 airports of Delta's BTS file (src/noms_aeroports.csv): the same as the table of the "OACI" node.
           AEROPORTS = set("""
           ABE ABQ AGS ALB ANC ATL ATW AUS AVL BDL BGR BHM BIL BIS BNA BOI BOS BTR BTV BUF BUR BWI BZN CAE CHA CHO CHS
           CID CLE CLT CMH COS CSG CVG DAB DAL DAY DCA DEN DFW DJT DLH DSM DTW ECP EGE ELP EUG EVV EWR EYW FAI FAR FAT
@@ -247,8 +247,8 @@ workflow:
           """.split())
           MOIS_EN = ["January", "February", "March", "April", "May", "June", "July",
                      "August", "September", "October", "November", "December"]
-          AVANCE = 3  # sans mois précis : la fiche dans 3 mois, comme la Fiche du 1er
-          MAX_QUESTION = 500  # caractères lus au plus dans la question (le reste est ignoré)
+          AVANCE = 3  # with no specific month: the briefing 3 months ahead, like the Monthly briefing
+          MAX_QUESTION = 500  # maximum characters read in the question (the rest is ignored)
 
           MOTS_RISQUE = ("today", "tonight", "tomorrow", "this week", "next days", "right now", "now", "alert", "risk",
                          "storm", "snow", "fog", "ice", "weather", "faa", "ground stop", "delay program")
@@ -267,7 +267,7 @@ workflow:
 
 
           def _code_dans_question(question):
-              # Codes écrits en majuscules dans la question (« MCO »), dans la liste des aéroports Delta seulement.
+              # Codes written in capitals in the question ("MCO"), from the list of Delta airports only.
               trouves = [c for c in re.findall(r"\b[A-Z]{3}\b", question) if c in AEROPORTS]
               return trouves[0] if len(set(trouves)) == 1 else ""
 
@@ -281,14 +281,14 @@ workflow:
                   m = float(valeur)
               except (TypeError, ValueError):
                   return None
-              if m != m or m != int(m):  # NaN ou décimal
+              if m != m or m != int(m):  # NaN or decimal
                   return None
               return int(m) if 1 <= m <= 12 else None
 
 
           def _mois_dans_question(q_brut):
               for i, nom in enumerate(MOIS_EN):
-                  if nom == "May":  # « may » est aussi un verbe : seulement « May » avec la majuscule
+                  if nom == "May":  # "may" is also a verb: only "May" with a capital letter
                       trouve = re.search(r"\bMay\b", q_brut)
                   else:
                       trouve = re.search(rf"\b({nom}|{nom[:3]})\b", q_brut, re.IGNORECASE)
@@ -428,39 +428,39 @@ workflow:
         type: code
         code_language: python3
         code: |
-          # Nœud « Code » du master workflow « Delta Flight IQ » : met en forme, pour le chat, ce que renvoie un outil
-          # (workflow A ou B publié comme outil, « Workflow as Tool »).
+          # "Code" node of the "Delta Flight IQ" master workflow: formats, for the chat, what a tool returns
+          # (workflow A or B published as a tool, "Workflow as Tool").
           #
-          # Pourquoi un nœud à part : un workflow publié comme outil renvoie toutes ses sorties (nœud Fin) d'un bloc, en JSON
-          # dans la sortie `text` de l'outil. Ce nœud les remet dans l'ordre et en Markdown. Toute sortie AJOUTÉE plus tard
-          # dans A ou B (coût des retards en dollars, niveau de risque 70/30, règles Delta trouvées par le RAG…) s'affiche
-          # toute seule à la fin, sous son nom : le master n'a pas à changer.
+          # Why a separate node: a workflow published as a tool returns all its outputs (End node) in one block, as JSON
+          # in the tool's `text` output. This node puts them back in order and in Markdown. Any output ADDED later
+          # in A or B (delay cost in dollars, 70/30 risk level, Delta rules found by the RAG…) shows up
+          # on its own at the end, under its name: the master does not have to change.
           #
-          # Entrées : resultat (sortie `text` de l'outil), message (sortie `message` du nœud « routeur »).
-          # Sortie  : reponse (texte Markdown en anglais, affiché par le nœud Réponse).
+          # Inputs: resultat (the tool's `text` output), message (`message` output of the "routeur" node).
+          # Output: reponse (Markdown text in English, shown by the Answer node).
           import json
           import re
 
-          # Sorties connues, dans l'ordre d'affichage, avec leur titre. Les autres suivent, titrées d'après leur nom.
+          # Known outputs, in display order, with their heading. The others follow, titled after their name.
           CONNUES = [
-              ("fiche", ""),                     # A : la fiche (elle a déjà son propre titre)
-              ("alerte", ""),                    # B en direct : le texte de l'IA (il commence déjà par « Alert MCO: »)
+              ("fiche", ""),                     # A: the briefing (it already has its own title)
+              ("alerte", ""),                    # live B: the AI text (it already starts with "Alert MCO:")
               ("note_ia", "AI note (to check before acting)"),
-              ("imprevus", "Live data used"),    # A : ce que disent les API du jour
-              ("donnees", "Live data used"),     # B en direct : le résumé des API
+              ("imprevus", "Live data used"),    # A: what today's APIs say
+              ("donnees", "Live data used"),     # live B: the summary of the APIs
           ]
-          # Le nœud « imprévu » ajoute cette phrase quand la fiche porte sur un autre mois : la météo du jour ne sert alors à
-          # rien dans le chat, on ne l'affiche pas.
+          # The "imprévu" node adds this sentence when the briefing is about another month: today's weather is then of no
+          # use in the chat, so it is not shown.
           HORS_SUJET = "(Not sent to the AI"
-          # Bilan annuel (mois = 0) : la météo du jour ne le concerne pas non plus.
+          # Yearly review (mois = 0): today's weather does not concern it either.
           BILAN = ("# Annual review", "# Bilan annuel")
-          # Note de l'IA : dans le chat, on ne garde que ce qu'elle ajoute à la fiche, INTERPRETATION et SUGGESTIONS.
-          # FACTS répète la fiche, PASSENGER MESSAGE est déjà dans la fiche, SELF-CHECK est remplacé par le contrôle
-          # automatique des chiffres (number_check), qui lit, lui, la note complète. Si les titres ne sont pas trouvés,
-          # la note est affichée en entier.
+          # AI note: in the chat, we keep only what it adds to the briefing, INTERPRETATION and SUGGESTIONS.
+          # FACTS repeats the briefing, PASSENGER MESSAGE is already in the briefing, SELF-CHECK is replaced by the automatic
+          # number check (number_check), which reads the full note. If the headings are not found,
+          # the note is shown in full.
           DEBUT_NOTE = re.compile(r"^\W*2\W+(INTERPRETATION|INTERPRÉTATION)\b", re.I | re.M)
           FIN_NOTE = re.compile(r"^\W*4\W+(PASSENGER|MESSAGE)\b", re.I | re.M)
-          MAX_SORTIE = 20000  # caractères : au-delà, la réponse est coupée (le chat de Dify reste lisible)
+          MAX_SORTIE = 20000  # characters: beyond this, the answer is cut (Dify's chat stays readable)
 
 
           def _titre(nom):
@@ -476,10 +476,10 @@ workflow:
 
 
           def _lire(resultat):
-              """Rend un dict des sorties de l'outil, ou None si ce n'est pas du JSON objet."""
+              """Returns a dict of the tool's outputs, or None if it is not a JSON object."""
               if isinstance(resultat, dict):
                   return resultat
-              if isinstance(resultat, list):  # sortie `json` de l'outil : une liste d'objets
+              if isinstance(resultat, list):  # the tool's `json` output: a list of objects
                   fusion = {}
                   for el in resultat:
                       if isinstance(el, dict):
@@ -516,7 +516,7 @@ workflow:
                       if nom in ("imprevus", "donnees") and (
                               HORS_SUJET in contenu or _texte(sorties.get("fiche")).startswith(BILAN)):
                           continue
-                      if contenu and contenu not in deja:  # imprevus et donnees peuvent être le même texte
+                      if contenu and contenu not in deja:  # imprevus and donnees can be the same text
                           parties.append(f"### {titre}\n\n{contenu}" if titre else contenu)
                           deja.add(contenu)
                   for nom, valeur in sorties.items():
@@ -582,39 +582,39 @@ workflow:
         type: code
         code_language: python3
         code: |
-          # Nœud « Code » du master workflow « Delta Flight IQ » : met en forme, pour le chat, ce que renvoie un outil
-          # (workflow A ou B publié comme outil, « Workflow as Tool »).
+          # "Code" node of the "Delta Flight IQ" master workflow: formats, for the chat, what a tool returns
+          # (workflow A or B published as a tool, "Workflow as Tool").
           #
-          # Pourquoi un nœud à part : un workflow publié comme outil renvoie toutes ses sorties (nœud Fin) d'un bloc, en JSON
-          # dans la sortie `text` de l'outil. Ce nœud les remet dans l'ordre et en Markdown. Toute sortie AJOUTÉE plus tard
-          # dans A ou B (coût des retards en dollars, niveau de risque 70/30, règles Delta trouvées par le RAG…) s'affiche
-          # toute seule à la fin, sous son nom : le master n'a pas à changer.
+          # Why a separate node: a workflow published as a tool returns all its outputs (End node) in one block, as JSON
+          # in the tool's `text` output. This node puts them back in order and in Markdown. Any output ADDED later
+          # in A or B (delay cost in dollars, 70/30 risk level, Delta rules found by the RAG…) shows up
+          # on its own at the end, under its name: the master does not have to change.
           #
-          # Entrées : resultat (sortie `text` de l'outil), message (sortie `message` du nœud « routeur »).
-          # Sortie  : reponse (texte Markdown en anglais, affiché par le nœud Réponse).
+          # Inputs: resultat (the tool's `text` output), message (`message` output of the "routeur" node).
+          # Output: reponse (Markdown text in English, shown by the Answer node).
           import json
           import re
 
-          # Sorties connues, dans l'ordre d'affichage, avec leur titre. Les autres suivent, titrées d'après leur nom.
+          # Known outputs, in display order, with their heading. The others follow, titled after their name.
           CONNUES = [
-              ("fiche", ""),                     # A : la fiche (elle a déjà son propre titre)
-              ("alerte", ""),                    # B en direct : le texte de l'IA (il commence déjà par « Alert MCO: »)
+              ("fiche", ""),                     # A: the briefing (it already has its own title)
+              ("alerte", ""),                    # live B: the AI text (it already starts with "Alert MCO:")
               ("note_ia", "AI note (to check before acting)"),
-              ("imprevus", "Live data used"),    # A : ce que disent les API du jour
-              ("donnees", "Live data used"),     # B en direct : le résumé des API
+              ("imprevus", "Live data used"),    # A: what today's APIs say
+              ("donnees", "Live data used"),     # live B: the summary of the APIs
           ]
-          # Le nœud « imprévu » ajoute cette phrase quand la fiche porte sur un autre mois : la météo du jour ne sert alors à
-          # rien dans le chat, on ne l'affiche pas.
+          # The "imprévu" node adds this sentence when the briefing is about another month: today's weather is then of no
+          # use in the chat, so it is not shown.
           HORS_SUJET = "(Not sent to the AI"
-          # Bilan annuel (mois = 0) : la météo du jour ne le concerne pas non plus.
+          # Yearly review (mois = 0): today's weather does not concern it either.
           BILAN = ("# Annual review", "# Bilan annuel")
-          # Note de l'IA : dans le chat, on ne garde que ce qu'elle ajoute à la fiche, INTERPRETATION et SUGGESTIONS.
-          # FACTS répète la fiche, PASSENGER MESSAGE est déjà dans la fiche, SELF-CHECK est remplacé par le contrôle
-          # automatique des chiffres (number_check), qui lit, lui, la note complète. Si les titres ne sont pas trouvés,
-          # la note est affichée en entier.
+          # AI note: in the chat, we keep only what it adds to the briefing, INTERPRETATION and SUGGESTIONS.
+          # FACTS repeats the briefing, PASSENGER MESSAGE is already in the briefing, SELF-CHECK is replaced by the automatic
+          # number check (number_check), which reads the full note. If the headings are not found,
+          # the note is shown in full.
           DEBUT_NOTE = re.compile(r"^\W*2\W+(INTERPRETATION|INTERPRÉTATION)\b", re.I | re.M)
           FIN_NOTE = re.compile(r"^\W*4\W+(PASSENGER|MESSAGE)\b", re.I | re.M)
-          MAX_SORTIE = 20000  # caractères : au-delà, la réponse est coupée (le chat de Dify reste lisible)
+          MAX_SORTIE = 20000  # characters: beyond this, the answer is cut (Dify's chat stays readable)
 
 
           def _titre(nom):
@@ -630,10 +630,10 @@ workflow:
 
 
           def _lire(resultat):
-              """Rend un dict des sorties de l'outil, ou None si ce n'est pas du JSON objet."""
+              """Returns a dict of the tool's outputs, or None if it is not a JSON object."""
               if isinstance(resultat, dict):
                   return resultat
-              if isinstance(resultat, list):  # sortie `json` de l'outil : une liste d'objets
+              if isinstance(resultat, list):  # the tool's `json` output: a list of objects
                   fusion = {}
                   for el in resultat:
                       if isinstance(el, dict):
@@ -670,7 +670,7 @@ workflow:
                       if nom in ("imprevus", "donnees") and (
                               HORS_SUJET in contenu or _texte(sorties.get("fiche")).startswith(BILAN)):
                           continue
-                      if contenu and contenu not in deja:  # imprevus et donnees peuvent être le même texte
+                      if contenu and contenu not in deja:  # imprevus and donnees can be the same text
                           parties.append(f"### {titre}\n\n{contenu}" if titre else contenu)
                           deja.add(contenu)
                   for nom, valeur in sorties.items():

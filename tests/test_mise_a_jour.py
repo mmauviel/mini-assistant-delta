@@ -1,4 +1,4 @@
-"""Tests de mise_a_jour.py (arrêt au dernier mois publié) et de alleger.py, sans téléchargement."""
+"""Tests of mise_a_jour.py (stop at the latest published month) and of alleger.py, without download."""
 import datetime as dt
 import subprocess
 import sys
@@ -24,7 +24,7 @@ def test_s_arrete_au_premier_mois_pas_encore_publie(tmp_path, monkeypatch):
 
     monkeypatch.setattr(maj, "lancer", faux)
     assert maj.telecharger_vols(tmp_path, dt.date(2023, 5, 20)) == (2023, 2)
-    assert maj.telecharger_vols(tmp_path, dt.date(2023, 5, 20)) == (2023, 2)  # deuxième fois : rien à retélécharger
+    assert maj.telecharger_vols(tmp_path, dt.date(2023, 5, 20)) == (2023, 2)  # second time: nothing to download again
 
 
 def test_un_vieux_mois_absent_est_une_vraie_erreur(tmp_path, monkeypatch):

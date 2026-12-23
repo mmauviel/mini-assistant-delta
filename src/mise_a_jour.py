@@ -1,13 +1,13 @@
-# Mise à jour mensuelle des données du mini-assistant, lancée par GitHub Actions (.github/workflows/donnees.yml).
-# Enchaîne la chaîne de données et publie les deux fichiers que Dify lit dans le dossier donnees/ du dépôt.
+# Monthly update of the mini-assistant's data, run by GitHub Actions (.github/workflows/donnees.yml).
+# Runs the data pipeline and publishes the two files Dify reads in the repository's donnees/ folder.
 #
-#   1. fetch_bts.py : les vols du BTS, mois par mois, jusqu'au dernier mois publié (le BTS publie environ 2 mois après)
-#   2. construire_fichier_bts.py : le fichier des causes de retard, refait à partir des vols
-#   3. fetch_weather.py : la météo heure par heure de chaque aéroport (retéléchargée en entier, pour inclure le dernier mois)
-#   4. trace_root_cause.py, weather_join.py, construire_suivi_mensuel.py : le suivi des avions et la météo
-#   5. alleger.py : les colonnes que lit Dify, dans donnees/
+#   1. fetch_bts.py: BTS flights, month by month, up to the latest published month (the BTS publishes about 2 months later)
+#   2. construire_fichier_bts.py: the delay-cause file, rebuilt from the flights
+#   3. fetch_weather.py: hourly weather for each airport (downloaded again in full, to include the latest month)
+#   4. trace_root_cause.py, weather_join.py, construire_suivi_mensuel.py: aircraft tracking and weather
+#   5. alleger.py: the columns Dify reads, in donnees/
 #
-# Usage : python3 -I src/mise_a_jour.py --data data --publie donnees
+# Usage: python3 -I src/mise_a_jour.py --data data --publie donnees
 import argparse
 import datetime as dt
 import shutil
@@ -16,9 +16,9 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
-DEBUT_VOLS = (2022, 12)  # décembre 2022 sert seulement à relier les vols du 1er janvier 2023 à leur vol précédent
+DEBUT_VOLS = (2022, 12)  # December 2022 is only used to link the flights of 1 January 2023 to their previous flight
 DEBUT_FICHIER = "2023-01"
-ATTENTE_MAX = 4  # mois : au-delà, un mois absent du BTS est une vraie erreur, pas un mois pas encore publié
+ATTENTE_MAX = 4  # months: beyond this, a month missing from the BTS is a real error, not a month not yet published
 
 
 def lancer(script, *args):
@@ -35,7 +35,7 @@ def ecart_mois(a, b):
 
 
 def telecharger_vols(dossier: Path, aujourd_hui: dt.date):
-    """Télécharge les mois manquants ; s'arrête au premier mois pas encore publié. Renvoie le dernier mois disponible."""
+    """Downloads the missing months; stops at the first month not yet published. Returns the latest month available."""
     courant, dernier = DEBUT_VOLS, None
     fin = (aujourd_hui.year, aujourd_hui.month)
     while ecart_mois(courant, fin) > 0:
@@ -45,19 +45,19 @@ def telecharger_vols(dossier: Path, aujourd_hui: dt.date):
                 lancer("fetch_bts.py", "--start", f"{y}-{m:02d}", "--end", f"{y}-{m:02d}", "--out", dossier)
             except subprocess.CalledProcessError:
                 if ecart_mois(courant, fin) <= ATTENTE_MAX:
-                    print(f"{y}-{m:02d} : pas encore publié par le BTS, on s'arrête au mois précédent", flush=True)
+                    print(f"{y}-{m:02d}: not yet published by the BTS, stopping at the previous month", flush=True)
                     break
                 raise
         dernier, courant = courant, mois_suivant(*courant)
     if dernier is None:
-        raise SystemExit("aucun mois de vols disponible")
+        raise SystemExit("no month of flights available")
     return dernier
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Mise à jour mensuelle des données du mini-assistant")
-    ap.add_argument("--data", required=True, type=Path, help="dossier de travail (gros fichiers, non publiés)")
-    ap.add_argument("--publie", required=True, type=Path, help="dossier publié que lit Dify")
+    ap = argparse.ArgumentParser(description="Monthly update of the mini-assistant's data")
+    ap.add_argument("--data", required=True, type=Path, help="working folder (large files, not published)")
+    ap.add_argument("--publie", required=True, type=Path, help="published folder that Dify reads")
     a = ap.parse_args()
     bts, meteo, out = a.data / "bts", a.data / "weather", a.data / "out"
     for d in (bts, out):
@@ -65,10 +65,10 @@ def main() -> None:
 
     y, m = telecharger_vols(bts, dt.date.today())
     fin_meteo = "{}-{:02d}-01".format(*mois_suivant(y, m))
-    print(f"Dernier mois du BTS : {y}-{m:02d}", flush=True)
+    print(f"Latest BTS month: {y}-{m:02d}", flush=True)
 
     lancer("construire_fichier_bts.py", "--bts", bts, "--depuis", DEBUT_FICHIER, "--out", out / "Airline_Delay_Cause.csv")
-    shutil.rmtree(meteo, ignore_errors=True)  # les fichiers météo s'arrêtent à l'ancienne date de fin
+    shutil.rmtree(meteo, ignore_errors=True)  # the weather files stop at the old end date
     lancer("fetch_weather.py", "--airports-csv", out / "Airline_Delay_Cause.csv",
            "--start", "{}-{:02d}-01".format(*DEBUT_VOLS), "--end", fin_meteo, "--out", meteo)
     lancer("trace_root_cause.py", "--bts", bts, "--out", out, "--first-month", DEBUT_FICHIER)
@@ -78,7 +78,7 @@ def main() -> None:
     lancer("alleger.py", "--bts", out / "Airline_Delay_Cause.csv", "--suivi", out / "delta_monthly_airport_full.csv",
            "--out", a.publie)
     (a.publie / "mise_a_jour.txt").write_text(
-        f"Données BTS de janvier 2023 à {m:02d}/{y}, mises à jour le {dt.date.today().isoformat()}.\n", encoding="utf-8")
+        f"BTS data from January 2023 to {m:02d}/{y}, updated on {dt.date.today().isoformat()}.\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

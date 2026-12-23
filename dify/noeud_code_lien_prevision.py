@@ -1,8 +1,8 @@
-# Nœud « Code » de Dify « lien prévision » : entre les deux requêtes vers api.weather.gov (service météo américain).
-# La première requête (/points/<lat>,<lon>) renvoie l'adresse de la prévision à 7 jours de la zone de l'aéroport ;
-# ce nœud la lit pour que la deuxième requête aille la chercher.
-# Entrée : points (corps de la réponse de https://api.weather.gov/points/<lat>,<lon>).
-# Sortie : url (adresse de la prévision à 7 jours, ou adresse vide si la réponse est illisible).
+# Dify "Code" node "lien prévision" (forecast link): between the two requests to api.weather.gov (US weather service).
+# The first request (/points/<lat>,<lon>) returns the address of the 7-day forecast for the airport's area;
+# this node reads it so that the second request fetches it.
+# Input: points (body of the answer from https://api.weather.gov/points/<lat>,<lon>).
+# Output: url (address of the 7-day forecast, or an empty address if the answer is unreadable).
 import json
 
 PREFIXE = "https://api.weather.gov/"
@@ -13,5 +13,5 @@ def main(points: str) -> dict:
         url = json.loads(points)["properties"]["forecast"]
     except (TypeError, ValueError, KeyError):
         return {"url": ""}
-    # on ne suit que les adresses du service météo lui-même
+    # we only follow addresses of the weather service itself
     return {"url": url if isinstance(url, str) and url.startswith(PREFIXE) else ""}

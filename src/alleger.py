@@ -1,6 +1,6 @@
-# Garde seulement ce que lit le mini-assistant dans Dify, pour que les fichiers passent la limite de taille des
-# requêtes HTTP de Dify (environ 1 Mo) : les colonnes utilisées et, pour le suivi, les vols Delta mainline.
-# Le mini-assistant donne exactement la même fiche avec les fichiers complets ou allégés.
+# Keeps only what the mini-assistant reads in Dify, so that the files stay under the size limit of
+# Dify's HTTP requests (about 1 MB): the columns used and, for tracking, the Delta mainline flights.
+# The mini-assistant gives exactly the same briefing with the full or the lightened files.
 #
 # Usage : python3 -I alleger.py --bts Airline_Delay_Cause.csv --suivi delta_monthly_airport_full.csv --out donnees
 import argparse

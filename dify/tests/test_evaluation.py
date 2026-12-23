@@ -1,4 +1,4 @@
-# Tests du script de note des réponses d'IA (docs/COMPARAISON_IA.md).
+# Tests of the AI answer scoring script (docs/COMPARAISON_IA.md).
 import importlib.util
 from pathlib import Path
 
@@ -21,7 +21,7 @@ def test_reponses_apres_correction_sans_defaut():
 
 
 def test_repere_la_regle_impossible_d_avant():
-    # Avec l'ancien prompt de SFO, Haiku ne donnait aucune suggestion et Sonnet une seule.
+    # With the old SFO prompt, Haiku gave no suggestion and Sonnet only one.
     assert "0 suggestion(s)" in _note("cas_avant", "reponses_avant/claude_haiku", "A_SFO_7")["defauts"]
     assert "1 suggestion(s)" in _note("cas_avant", "reponses_avant/claude_sonnet", "A_SFO_7")["defauts"]
 
@@ -32,6 +32,6 @@ def test_defauts_classiques_reperes():
     mauvaise = bonne.replace("Dear Customer,", "Dear Customer, 32.8% of flights were late, a summer issue.", 1)
     mauvaise = mauvaise.replace("25%", "25.2% threshold", 1)
     d = noter.noter("A_MCO_7", mauvaise, prompt)["defauts"]
-    assert "chiffre dans le message passagers" in d and "message passagers modifié" in d
+    assert "number in the passenger message" in d and "passenger message changed" in d
     alerte = noter.noter("B_MCO", "Snow at MCO.\n- Offer free hotels.", noter.lire_cas(EVAL / "cas" / "B_MCO.txt"))
-    assert any("1re ligne" in x for x in alerte["defauts"])
+    assert any("1st line" in x for x in alerte["defauts"])

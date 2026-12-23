@@ -1,4 +1,4 @@
-"""Tests de la dernière étape de la chaîne : construire_suivi_mensuel.py (petit jeu de vols inventé)."""
+"""Tests of the last step of the pipeline: construire_suivi_mensuel.py (small invented set of flights)."""
 import sys
 from pathlib import Path
 
@@ -15,12 +15,12 @@ def vols():
                 CarrierDelay=0.0, WeatherDelay=0.0, NASDelay=0.0, SecurityDelay=0.0, LateAircraftDelay=0.0,
                 Carrier=0.0, Weather=0.0, NAS=0.0, Security=0.0, Unresolved=0.0)
     return pd.DataFrame([
-        # en retard : 30 min compagnie + 10 min NAS par orage à destination
+        # delayed: 30 min airline + 10 min NAS due to a thunderstorm at destination
         {**base, "ArrDel15": 1.0, "CarrierDelay": 30.0, "NASDelay": 10.0, "Carrier": 30.0, "NAS": 10.0, "dest_wx": "thunderstorm"},
-        # en retard : 20 min avion en retard, remontées à 20 min NAS ; plafond bas à l'origine
+        # delayed: 20 min late aircraft, traced back to 20 min NAS; low ceiling at origin
         {**base, "ArrDel15": 1.0, "LateAircraftDelay": 20.0, "NAS": 20.0, "orig_wx": "low ceiling/visibility"},
-        {**base},                                    # à l'heure
-        {**base, "Cancelled": 1.0},                  # annulé : pas compté
+        {**base},                                    # on time
+        {**base, "Cancelled": 1.0},                  # cancelled: not counted
         {**base, "scope": "regional", "ArrDel15": 1.0, "CarrierDelay": 15.0, "Carrier": 15.0},
     ])
 

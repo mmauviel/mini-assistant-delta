@@ -1,30 +1,30 @@
-# Nœud « Code » de Dify « mail » : met en page les mails des workflows B (alerte du matin) et C (fiche du 1er).
+# Dify "Code" node "mail": lays out the e-mails of workflows B (morning alert) and C (monthly briefing).
 #
-# Le texte ne change pas : ce nœud reprend tel quel ce qu'écrivent les autres nœuds (fiche, note de l'IA, alerte,
-# données en direct) et l'habille aux couleurs de la charte Delta (Delta Blue #003366, Delta Red #C01933) :
-# un bandeau avec le logo, un résumé en tête (ce qu'il faut retenir et faire), puis les sections, lisibles sur
-# téléphone. Mise en page en tableaux et styles en ligne : la seule qui passe dans Gmail, Outlook et Apple Mail.
+# The text does not change: this node takes as is what the other nodes write (briefing, AI note, alert,
+# live data) and dresses it in the Delta brand colours (Delta Blue #003366, Delta Red #C01933):
+# a banner with the logo, a summary at the top (what to remember and do), then the sections, readable on a
+# phone. Layout with tables and inline styles: the only one that works in Gmail, Outlook and Apple Mail.
 #
-# Entrées :
-#   genre     : facultatif. Sans lui (Dify n'accepte que des variables en entrée d'un nœud Code), le nœud
-#               le déduit : une fiche reçue = « briefing » (workflow C), sinon « alert » (workflow B)
+# Inputs:
+#   genre     : optional. Without it (Dify only accepts variables as inputs of a Code node), the node
+#               works it out: a briefing received = "briefing" (workflow C), otherwise "alert" (workflow B)
 #   aeroport  : code IATA (MCO)
-#   ia        : le texte du LLM (B : l'alerte ; C : la note de l'IA)
-#   donnees   : B seulement, ancien branchement : imprévu / resume (les données en direct, pour vérifier)
-#   evenements: B seulement, imprévu / evenements (JSON). Avec elle, le mail montre le niveau de risque, le statut
-#               FAA, une seule liste de créneaux (heure locale + UTC, codes météo en mots) et les actions liées
-#               aux créneaux ; « donnees » n'est alors plus utilisé (plus de doublon)
-#   intro     : C seulement, rappel / message (le début du mail)
-#   fiche     : C seulement, calcul / fiche (la fiche du mois, ou le bilan annuel)
-#   logo      : adresse de l'image du logo (vide = le logo blanc du dépôt GitHub)
-#   aujourd_hui : date ISO, seulement pour les tests ; vide = aujourd'hui
-# Sorties :
-#   html  : le mail en HTML, sur une seule ligne (à mettre dans le nœud Email avec « Convert to HTML » activé)
-#   texte : le même mail en texte simple (version de secours, et lisible dans le journal de Dify)
-#   apercu: la phrase que la boîte mail affiche à côté de l'objet
+#   ia        : the LLM text (B: the alert; C: the AI note)
+#   donnees   : B only, old wiring: imprévu / resume (the live data, for checking)
+#   evenements: B only, imprévu / evenements (JSON). With it, the e-mail shows the risk level, the FAA
+#               status, one single list of time slots (local time + UTC, weather codes in words) and the actions tied
+#               to the slots; "donnees" is then no longer used (no more duplicate)
+#   intro     : C only, rappel / message (the start of the e-mail)
+#   fiche     : C only, calcul / fiche (the briefing for the month, or the yearly review)
+#   logo      : address of the logo image (empty = the white logo of the GitHub repository)
+#   aujourd_hui : ISO date, only for tests; empty = today
+# Outputs:
+#   html  : the e-mail in HTML, on a single line (to put in the Email node with "Convert to HTML" turned on)
+#   texte : the same e-mail in plain text (fallback version, and readable in Dify's log)
+#   apercu: the sentence the mailbox shows next to the subject
 #
-# Pourquoi une seule ligne et des caractères codés : avec « Convert to HTML », le plugin Email de Dify lit le
-# contenu comme du Markdown, ligne par ligne. Une seule ligne sans « * », « [ », « ] » ni « ` » passe intacte.
+# Why a single line and encoded characters: with "Convert to HTML", Dify's Email plugin reads the
+# content as Markdown, line by line. A single line without "*", "[", "]" or "`" goes through intact.
 import html as _html
 import json
 import re
@@ -32,10 +32,10 @@ from datetime import datetime, timezone
 
 BLEU = "#003366"        # Delta Blue (couleur principale)
 ROUGE = "#C01933"       # Delta Red (secondaire)
-BLEU_FONCE = "#002A50"  # Delta Dark Blue (tertiaire, en petite touche)
+BLEU_FONCE = "#002A50"  # Delta Dark Blue (tertiary, as a small touch)
 BLEU_CLAIR = "#7799CC"  # Delta Light Blue
-VERT = "#5E7A1F"        # Delta Green assombri pour rester lisible sur blanc
-ORANGE = "#B85F00"      # Delta Orange assombri pour rester lisible sur blanc
+VERT = "#5E7A1F"        # Delta Green darkened to stay readable on white
+ORANGE = "#B85F00"      # Delta Orange darkened to stay readable on white
 GRIS = "#5B6670"
 FOND = "#EEF1F5"
 LIGNE = "#D9DEE5"
@@ -54,7 +54,7 @@ MOIS_FR = "janvier février mars avril mai juin juillet août septembre octobre 
 JOURS_EN = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split()
 JOURS_FR = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
 
-# Niveau de perturbation écrit dans la fiche -> (couleur, texte court, prochaine étape)
+# Disruption level written in the briefing -> (colour, short text, next step)
 NIVEAUX = {
     "recurring disruption": (ROUGE, "Recurring disruption", "Prepare the responses below before {mois}."),
     "at-risk disruption": (ORANGE, "At-risk disruption", "Prepare a light plan before {mois} and monitor closely."),
@@ -70,19 +70,19 @@ NIVEAUX = {
 # ---------- Outils ----------
 
 def esc(texte):
-    """Échappe le texte pour le HTML, et code les caractères que le plugin Email lirait comme du Markdown."""
+    """Escapes the text for HTML, and encodes the characters the Email plugin would read as Markdown."""
     t = _html.escape(str(texte or ""), quote=True)
     return t.replace("*", "&#42;").replace("[", "&#91;").replace("]", "&#93;").replace("`", "&#96;").replace("_", "&#95;")
 
 
 def gras(texte):
-    """Échappe, puis met en gras ce qui est entre ** ** (Markdown de la fiche ou du LLM)."""
+    """Escapes, then puts in bold what is between ** ** (Markdown of the briefing or the LLM)."""
     morceaux = re.split(r"\*\*(.+?)\*\*", str(texte or ""))
     return "".join(f"<strong>{esc(m)}</strong>" if i % 2 else esc(m) for i, m in enumerate(morceaux))
 
 
 def sans_md(texte):
-    """Texte simple : enlève les marques Markdown (gras, italique, citation)."""
+    """Plain text: removes Markdown marks (bold, italic, quote)."""
     t = re.sub(r"\*\*(.+?)\*\*", r"\1", str(texte or ""))
     t = re.sub(r"^_(.+)_$", r"\1", t.strip())
     return t.lstrip("> ").strip()
@@ -101,10 +101,10 @@ def date_du_jour(jour, fr):
     return f"{JOURS_EN[jour.weekday()]} {jour.day} {MOIS_EN[jour.month - 1]} {jour.year}"
 
 
-# ---------- Briques de mise en page ----------
+# ---------- Layout building blocks ----------
 
 def page(contenu, apercu, logo, titre, sous_titre, pied):
-    """Le cadre du mail : fond gris, carte blanche de 600 px, bandeau bleu avec le logo, pied de page."""
+    """The e-mail frame: grey background, 600 px white card, blue banner with the logo, footer."""
     cache = (f'<div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:{FOND};">'
              f'{esc(apercu)}</div>')
     image = (f'<img src="{esc(logo or LOGO)}" width="160" height="25" alt="DELTA" '
@@ -162,7 +162,7 @@ def etiquette(texte, couleur):
 
 
 def barres(valeurs, seuil, reseau, fr=False):
-    """Petit graphique en barres, en tableaux (les images de graphique sont souvent bloquées par les boîtes mail)."""
+    """Small bar chart, in tables (chart images are often blocked by mailboxes)."""
     haut = max([v for _, v, _ in valeurs] + [seuil, reseau or 0]) * 1.15 or 1
     rangs = []
     for nom, v, alerte in valeurs:
@@ -203,7 +203,7 @@ def tableau_causes(causes, fr=False):
 
 
 def tableau_md(lignes, seuil=25.0):
-    """Tableau Markdown (bilan annuel) -> tableau HTML ; les niveaux sont colorés."""
+    """Markdown table (yearly review) -> HTML table; levels are coloured."""
     rangs = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lignes if not re.match(r"^\|\s*-", l.strip())]
     if not rangs:
         return ""
@@ -217,7 +217,7 @@ def tableau_md(lignes, seuil=25.0):
             couleur = ROUGE if bas.startswith(("recurring", "récurrente")) else ORANGE if bas.startswith(("at risk", "à risque")) else "#1F2A37"
             gros = "font-weight:bold;" if couleur != "#1F2A37" else ""
             annees = re.findall(r"(\d{4})\s*:\s*([\d.,]+)\s*%", c)
-            if annees:  # « 2023: 23.3%, 2024: … » -> une ligne par année, en rouge au-dessus du seuil
+            if annees:  # "2023: 23.3%, 2024: …" -> one line per year, in red above the threshold
                 texte = "<br>".join(
                     f'<span style="white-space:nowrap;"><span style="color:{GRIS};">{a}</span>&nbsp; '
                     + (f'<strong style="color:{ROUGE};">{esc(v)}%</strong>' if (nombre(v) or 0) > seuil else f'{esc(v)}%') + "</span>"
@@ -231,10 +231,10 @@ def tableau_md(lignes, seuil=25.0):
             f'<tr>{tete}</tr>{"".join(corps)}</table>')
 
 
-# ---------- Lecture de la fiche (Markdown du nœud « calcul ») ----------
+# ---------- Reading the briefing (Markdown from the "calcul" node) ----------
 
 def decouper_fiche(fiche):
-    """Renvoie (titre, sous-titre, liste de sections (numéro, titre, lignes), pied)."""
+    """Returns (title, subtitle, list of sections (number, title, lines), footer)."""
     titre, sous_titre, sections, pied, avant = "", "", [], "", []
     for brut in (fiche or "").splitlines():
         l = brut.rstrip()
@@ -258,7 +258,7 @@ def decouper_fiche(fiche):
 
 
 def rendre_lignes(lignes):
-    """Rendu générique : paragraphes, puces, citations, italiques, tableaux."""
+    """Generic rendering: paragraphs, bullets, quotes, italics, tables."""
     morceaux, liste, table = [], [], []
 
     def vider():
@@ -333,10 +333,10 @@ def rendre_expliquer(lignes):
     return (paragraphe(esc(legende), 13, GRIS, 8) + tableau_causes(causes, fr) + rendre_lignes(autres))
 
 
-# ---------- Lecture de la note de l'IA ----------
+# ---------- Reading the AI note ----------
 
 def rendre_note_ia(note):
-    """La note du LLM : titres « 1. FACTS » en petites capitales, puces, paragraphes ; l'auto-contrôle en plus petit."""
+    """The LLM note: headings "1. FACTS" in small caps, bullets, paragraphs; the self-check smaller."""
     morceaux, liste, petit = [], [], False
 
     def vider():
@@ -363,7 +363,7 @@ def rendre_note_ia(note):
     return "".join(morceaux)
 
 
-# ---------- Mail C : la fiche du 1er ----------
+# ---------- E-mail C: the monthly briefing ----------
 
 def mail_fiche(aeroport, ia, intro, fiche, logo, jour):
     fr = (fiche or "").lstrip().startswith(("# Fiche", "# Bilan"))
@@ -372,7 +372,7 @@ def mail_fiche(aeroport, ia, intro, fiche, logo, jour):
     m_mois = re.search(r",\s*([A-Za-zéû]+)\s*$", titre)
     mois = m_mois.group(1) if m_mois else ""
 
-    # Le résumé en tête : niveau, chiffre clé, prochaine étape
+    # The summary at the top: level, key number, next step
     niveau = None
     for cle, val in NIVEAUX.items():
         if re.search(r"\*\*" + re.escape(cle) + r"\*\*", fiche or "", re.IGNORECASE):
@@ -405,7 +405,7 @@ def mail_fiche(aeroport, ia, intro, fiche, logo, jour):
                          "#F5F7FA", BLEU)
         apercu = f"Months to prepare at {aeroport}: {mois_liste}." if mois_liste else f"Annual review for {aeroport}."
 
-    # Le début du mail (rappel) : on garde les phrases, sans la salutation ni la dernière ligne automatique
+    # The start of the e-mail (reminder): we keep the sentences, without the greeting or the last automatic line
     paras = [p.strip() for p in (intro or "").split("\n\n") if p.strip()]
     auto = [p for p in paras if re.search(r"sent automatically|envoyé automatiquement", p)]
     corps_intro = [p for p in paras if p not in auto]
@@ -457,7 +457,7 @@ def mail_fiche(aeroport, ia, intro, fiche, logo, jour):
     return html, re.sub(r"\n{3,}", "\n\n", "\n".join(t)).strip(), apercu or grand_titre
 
 
-# ---------- Mail B : l'alerte du matin ----------
+# ---------- E-mail B: the morning alert ----------
 
 def mail_alerte(aeroport, ia, donnees, logo, jour):
     lignes = [l.strip() for l in (ia or "").splitlines() if l.strip()]
@@ -537,7 +537,7 @@ def mail_alerte(aeroport, ia, donnees, logo, jour):
     return html, "\n".join(t).strip(), apercu
 
 
-# Niveau de risque de l'alerte -> (couleur, fond, texte)
+# Risk level of the alert -> (colour, background, text)
 NIVEAUX_ALERTE = {
     "high": (ROUGE, "#FCEDEF", "High risk"),
     "medium": (ORANGE, "#FDF3E7", "Medium risk"),
@@ -547,7 +547,7 @@ NIVEAUX_ALERTE = {
 
 
 def lire_evenements(texte):
-    """La sortie « evenements » du nœud imprévu (JSON) ; None si absente ou illisible (ancien branchement)."""
+    """The "evenements" output of the imprévu node (JSON); None if missing or unreadable (old wiring)."""
     try:
         ev = json.loads(texte or "")
     except (TypeError, ValueError):
@@ -556,7 +556,7 @@ def lire_evenements(texte):
 
 
 def phrase_ia(ia):
-    """La phrase du LLM, sans « Alert MCO: » ni Markdown ; seulement la première ligne utile."""
+    """The LLM sentence, without "Alert MCO:" or Markdown; only the first useful line."""
     for l in (ia or "").splitlines():
         s = sans_md(l).strip().strip('"')
         s = re.sub(r"^\s*alert\s+[A-Z]{3}\s*[:\-–]\s*", "", s, flags=re.I)
@@ -570,7 +570,7 @@ def sans_fuseau(texte, ap):
 
 
 def mail_alerte_v2(aeroport, ia, ev, logo, jour):
-    """Alerte du matin : niveau de risque, statut FAA, une seule liste de créneaux, actions liées aux créneaux."""
+    """Morning alert: risk level, FAA status, one single list of time slots, actions tied to the time slots."""
     ap = aeroport or str(ev.get("aeroport") or "")
     cle = str(ev.get("niveau") or "none").lower()
     couleur, fond, nom_niveau = NIVEAUX_ALERTE.get(cle, NIVEAUX_ALERTE["none"])
@@ -582,7 +582,7 @@ def mail_alerte_v2(aeroport, ia, ev, logo, jour):
     erreurs = [str(e) for e in ev.get("erreurs") or []]
     fuseau = str(ev.get("fuseau") or "")
 
-    # 1. Le niveau de risque, en couleur, puis la phrase de l'IA
+    # 1. The risk level, in colour, then the AI sentence
     contenu = (f'<tr><td style="background-color:{fond};padding:18px 28px;border-bottom:1px solid {LIGNE};">'
                + etiquette(nom_niveau, couleur)
                + f'<span style="{POLICE}font-size:13px;color:{GRIS};padding-left:10px;">{esc(raison)}</span>'
@@ -590,7 +590,7 @@ def mail_alerte_v2(aeroport, ia, ev, logo, jour):
                   f'{esc(phrase)}</div>' if phrase else "")
                + "</td></tr>")
 
-    # 2. Le statut FAA en direct
+    # 2. The live FAA status
     etat = faa.get("etat")
     c_faa = ROUGE if etat == "active" else (GRIS if etat == "unavailable" else VERT)
     signe = "&#9888;" if etat == "active" else ("?" if etat == "unavailable" else "&#10003;")
@@ -601,7 +601,7 @@ def mail_alerte_v2(aeroport, ia, ev, logo, jour):
         f'<strong style="color:{c_faa};">FAA live status</strong> &nbsp;'
         + "<br>".join(esc(x) for x in faa.get("lignes") or []) + "</td></tr></table>", 16, 0)
 
-    # 3. Une seule liste de créneaux, dans l'ordre, avec la source sur chaque ligne
+    # 3. One single list of time slots, in order, with the source on each line
     if lignes:
         rangs = []
         for l in lignes:
@@ -631,7 +631,7 @@ def mail_alerte_v2(aeroport, ia, ev, logo, jour):
                         + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;">'
                         + "".join(rangs) + "</table>", 20, 4)
 
-    # 4. Les actions, liées aux créneaux
+    # 4. The actions, tied to the time slots
     if actions:
         cases = "".join(
             f'<tr><td width="26" valign="top" style="width:26px;{POLICE}font-size:16px;line-height:22px;color:{BLEU};">&#9744;</td>'
@@ -679,7 +679,7 @@ def main(genre: str = "", aeroport: str = "", ia: str = "", donnees: str = "", i
     ap = "".join(ch for ch in (aeroport or "").upper() if ch.isalpha())[:3]
     jour = datetime.fromisoformat(aujourd_hui) if aujourd_hui else datetime.now(timezone.utc)
     if logo and not str(logo).startswith("https://"):
-        logo = ""  # seulement une adresse https
+        logo = ""  # only an https address
     g = (genre or "").strip().lower()
     if not g:
         g = "briefing" if (fiche or "").strip() else "alert"
@@ -687,7 +687,7 @@ def main(genre: str = "", aeroport: str = "", ia: str = "", donnees: str = "", i
         ev = lire_evenements(evenements)
         if ev is not None:
             html, texte, apercu = mail_alerte_v2(ap, ia, ev, logo, jour)
-        else:  # ancien branchement, sans la sortie « evenements »
+        else:  # old wiring, without the "evenements" output
             html, texte, apercu = mail_alerte(ap, ia, donnees, logo, jour)
     else:
         html, texte, apercu = mail_fiche(ap, ia, intro, fiche, logo, jour)

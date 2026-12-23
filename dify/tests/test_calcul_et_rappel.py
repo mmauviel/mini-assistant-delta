@@ -1,4 +1,4 @@
-# Tests des nœuds « calcul » et « rappel » : l'anglais est la langue par défaut, le français reste possible.
+# Tests of the "calcul" and "rappel" nodes: English is the default language, French is still possible.
 import importlib.util
 from pathlib import Path
 
@@ -47,7 +47,7 @@ def test_rappel_en_anglais_par_defaut():
 
 
 def test_mois_normal_et_aucune_hausse():
-    fevrier = calcul.main(BTS, SUIVI, "MCO", 2)  # MCO en février : sous 25 % chaque année, aucune cause en hausse
+    fevrier = calcul.main(BTS, SUIVI, "MCO", 2)  # MCO in February: below 25% every year, no cause rising
     assert "**Normal month**: above 25% in 0 year(s) out of 4" in fevrier["fiche"]
     assert "No cause rises above the airport's average this month." in fevrier["fiche"]
     assert "Cause rising most" not in fevrier["fiche"] and "One-off" not in fevrier["fiche"]
@@ -64,7 +64,7 @@ def test_rappel_mois_normal():
 
 
 def test_autant_de_suggestions_que_d_actions():
-    fevrier = calcul.main(BTS, SUIVI, "MCO", 2)["prompt"]  # une seule action approuvée
+    fevrier = calcul.main(BTS, SUIVI, "MCO", 2)["prompt"]  # a single approved action
     assert "SUGGESTIONS – exactly 1 (there is only one approved action: do not repeat it)" in fevrier
     assert "The suggestion applies in real time" in fevrier
     juillet = calcul.main(BTS, SUIVI, "MCO", 7)["prompt"]
@@ -72,27 +72,27 @@ def test_autant_de_suggestions_que_d_actions():
 
 
 def test_action_de_repli_sans_chiffre_et_mots_simples():
-    # Mail du 1er novembre (MCO, février) : « – 0.5% » au bout de la suggestion et « wholely » dans l'interprétation.
+    # E-mail of 1 November (MCO, February): "– 0.5%" at the end of the suggestion and "wholely" in the interpretation.
     fevrier = calcul.main(BTS, SUIVI, "MCO", 2)["prompt"]
     assert "fallback action: no cause rises" in fevrier and "addresses: extreme weather" not in fevrier
     assert "a fallback action addresses no rising cause, so it gets no number" in fevrier
     assert "no suggestion is repeated" in fevrier
     assert "entirely above 50%" in fevrier and "whole range" not in fevrier
-    juillet = calcul.main(BTS, SUIVI, "MCO", 7)["prompt"]  # une vraie hausse : la suggestion garde son chiffre
+    juillet = calcul.main(BTS, SUIVI, "MCO", 7)["prompt"]  # a real increase: the suggestion keeps its number
     assert "[timing] – [the number from DATA it addresses]" in juillet and "fallback" not in juillet
 
 
 def test_consignes_sans_mot_a_recopier():
-    # Fiche à la demande, MCO juillet : l'IA avait écrit « quoting 60% » et 8 faits au lieu de 3 à 5.
+    # On-demand briefing, MCO July: the AI had written "quoting 60%" and 8 facts instead of 3 to 5.
     juillet = calcul.main(BTS, SUIVI, "MCO", 7)["prompt"]
     assert "quoting the" not in juillet and "never write the word \"quoting\"" in juillet
     assert "3 to 5 bullet points, never more" in juillet
 
 
-# --- coût des retards (colonne arr_delay) ----------------------------------------------------------------------------
+# --- cost of delays (arr_delay column) -------------------------------------------------------------------------------
 
 def _avec_minutes(minutes_par_an):
-    """Fichier BTS réduit à MCO en juillet, avec la colonne arr_delay (minutes) donnée pour chaque année."""
+    """BTS file reduced to MCO in July, with the arr_delay column (minutes) given for each year."""
     lignes = ["year,month,airport,airport_name,arr_flights,arr_del15,carrier_ct,late_aircraft_ct,nas_ct,weather_ct,arr_delay"]
     for y, mn in minutes_par_an.items():
         lignes.append(f'{y},7,MCO,"Orlando, FL: Orlando International",1000,300,100,80,100,20,{mn}')
@@ -102,7 +102,7 @@ def _avec_minutes(minutes_par_an):
 
 def test_cout_des_retards_dans_la_fiche():
     fiche = calcul.main(_avec_minutes({2024: 40000, 2025: 60000}), "", "MCO", 7)["fiche"]
-    # moyenne 50 000 min × 98,41 $ = 4,92 M$ ; maximum 60 000 min en 2025 = 5,90 M$
+    # average 50,000 min × $98.41 = $4.92 M; maximum 60,000 min in 2025 = $5.90 M
     assert "Estimated cost of arrival delays in July: about $4.9 M per year on average, up to $5.9 M in 2025" in fiche
     assert "$98.41 per minute, A4A 2025" in fiche
     fr = calcul.main(_avec_minutes({2024: 40000, 2025: 60000}), "", "MCO", 7, "fr")["fiche"]
@@ -116,7 +116,7 @@ def test_cout_dans_le_bilan_annuel():
 
 
 def test_sans_colonne_arr_delay_pas_de_cout():
-    # données publiées avant l'ajout de la colonne : la fiche reste la même qu'avant
+    # data published before the column was added: the briefing stays the same as before
     import csv
     import io
     lignes = list(csv.reader(io.StringIO(BTS)))
@@ -130,7 +130,7 @@ def test_sans_colonne_arr_delay_pas_de_cout():
     assert "Delay cost" not in calcul.main(sans, SUIVI, "MCO", 0)["fiche"]
 
 
-# Corrections après la comparaison des IA (15 novembre 2026, docs/COMPARAISON_IA.md)
+# Fixes after the AI comparison (15 November 2026, docs/COMPARAISON_IA.md)
 import csv
 import re
 
@@ -153,7 +153,7 @@ def test_retards_externes_pas_d_action_equipage_et_action_systeme_aerien():
             actions = _actions(prompt)
             assert not any(a.startswith("Reinforce standby crews") for a in actions), (ap, mois)
             assert any(a.startswith("Prepare rebookings") for a in actions), (ap, mois)
-            assert "do not choose crew" not in prompt  # plus de règle impossible à suivre
+            assert "do not choose crew" not in prompt  # no more rule impossible to follow
     assert vus > 50
 
 
@@ -173,5 +173,5 @@ def test_definition_ponctuelle_couvre_deux_annees_non_consecutives():
 
 
 def test_chaque_suggestion_sur_sa_ligne():
-    # Gemini 3.5 écrivait les 2 suggestions sur une seule ligne (comparaison du 15 novembre 2026)
+    # Gemini 3.5 wrote the 2 suggestions on a single line (comparison of 15 November 2026)
     assert 'start a new line before "Suggestion 2"' in calcul.main(BTS, SUIVI, "MCO", 7)["prompt"]

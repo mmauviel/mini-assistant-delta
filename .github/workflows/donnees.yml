@@ -1,15 +1,15 @@
-# Mise à jour mensuelle des données du mini-assistant (gratuit sur un dépôt public).
-# Télécharge les vols du BTS et la météo, refait les deux fichiers et les publie dans donnees/, où Dify les lit.
-# Aucun secret n'est nécessaire : le jeton GITHUB_TOKEN est fourni par GitHub et ne sert qu'à enregistrer les fichiers.
-name: Mise à jour des données
+# Monthly update of the mini-assistant's data (free on a public repository).
+# Downloads BTS flights and weather, rebuilds the two files and publishes them in donnees/, where Dify reads them.
+# No secret is needed: the GITHUB_TOKEN is provided by GitHub and is only used to save the files.
+name: Data update
 
 on:
   schedule:
-    - cron: "0 6 20 * *"   # le 20 de chaque mois à 6 h UTC (le BTS publie environ 2 mois après le mois concerné)
-  workflow_dispatch:         # bouton « Run workflow » pour lancer à la main
+    - cron: "0 6 20 * *"   # on the 20th of each month at 6:00 UTC (the BTS publishes about 2 months after the month concerned)
+  workflow_dispatch:         # "Run workflow" button to start it by hand
 
 permissions:
-  contents: write            # seulement pour enregistrer donnees/ dans le dépôt
+  contents: write            # only to save donnees/ in the repository
 
 concurrency:
   group: donnees
@@ -25,36 +25,36 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Installer les bibliothèques
+      - name: Install the libraries
         run: pip install -r requirements.txt
       - name: Tests
         run: python -m pytest -q tests dify/tests
-      - name: Reprendre les vols déjà téléchargés
+      - name: Restore the flights already downloaded
         uses: actions/cache/restore@v4
         with:
           path: data/bts
           key: bts-${{ github.run_id }}
           restore-keys: bts-
-      - name: Télécharger et refaire les fichiers
+      - name: Download and rebuild the files
         run: python -I src/mise_a_jour.py --data data --publie donnees
-      # Gardé même si une étape suivante échoue : une relance n'a pas à tout retélécharger (environ 2 h).
-      - name: Garder les vols téléchargés pour la prochaine fois
+      # Kept even if a later step fails: a rerun does not have to download everything again (about 2 h).
+      - name: Keep the downloaded flights for next time
         if: always() && hashFiles('data/bts/**') != ''
         uses: actions/cache/save@v4
         with:
           path: data/bts
           key: bts-${{ github.run_id }}
-      - name: Publier les fichiers pour Dify
+      - name: Publish the files for Dify
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add donnees
           if git diff --cached --quiet; then
-            echo "Pas de nouveau mois : rien à publier."
+            echo "No new month: nothing to publish."
           else
-            git commit -m "Données mises à jour : $(cat donnees/mise_a_jour.txt)"
-            # Le téléchargement dure environ 2 h : si quelqu'un a fusionné une PR entre-temps,
-            # on reprend d'abord ses changements, puis on publie (3 essais).
+            git commit -m "Data updated: $(cat donnees/mise_a_jour.txt)"
+            # The download takes about 2 h: if someone merged a PR in the meantime,
+            # we first pull in their changes, then publish (3 tries).
             for essai in 1 2 3; do
               if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
                 exit 0
@@ -62,6 +62,6 @@ jobs:
               git rebase --abort 2>/dev/null || true
               sleep $((essai * 15))
             done
-            echo "::error::Publication impossible après 3 essais."
+            echo "::error::Could not publish after 3 tries."
             exit 1
           fi
