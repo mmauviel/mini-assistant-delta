@@ -15,7 +15,7 @@ This log shows how the AI was used, tested and corrected, not only what it produ
 | **Move step by step, cite the sources, do not hallucinate.** | My first instruction to the AI (3 Nov). Every data set is named with its URL; every claim the AI made from memory (BTS cause definitions) was checked on the official site. |
 | **The code calculates, the AI writes, a human validates.** | Drawn from the first model tests (3–5 Nov): all models kept the numbers they were given, but all added claims of their own. Since then the AI never calculates; it receives a DATA block produced by code. |
 | **Every AI answer is checked.** | Human checklist [`dify/verifier_reponse_IA.md`](../dify/verifier_reponse_IA.md) + automatic number check in the workflow + automatic scorer for the model tests. |
-| **The AI never acts on its own.** | In Dify the model has no tool: it writes text, code nodes check it, and a manager decides. The Gemini app showed why: it tried to send our alert through Gmail. |
+| **The AI never acts on its own.** | In Dify the model has no tool: it can only write text. Code nodes check that text, a fixed e-mail node sends it, and a manager decides what to do. Why it matters: when I pasted our alert prompt into the Gemini app (outside Dify), Gemini did not write the alert; it asked for access to my Gmail to send the e-mail itself. |
 
 ## 2. Prompt engineering: five versions and why each one changed
 
@@ -64,7 +64,7 @@ None of the 5 models invented a number. **Gemini 3.5 stays the production model*
 | Air system (41.7 %) called the biggest cause instead of Delta (48.3 %) | ChatGPT | Checking each claim against the data | Led, with the other errors of the round, to the rule "the code calculates, the AI writes" |
 | Intermediate estimate "about 54 % controllable" | Claude | Group discussion: it rests on an assumption the data cannot check | Rejected; later **measured** flight by flight (52.8 %) |
 | "8.8 − 5.4 = 3.4" while the briefing showed +3.3 | Code (seen by the AI during my 4-step test) | Human review (step 4 of the method) | The code now shows the gap between rounded values: the review improved the code itself |
-| "Write a short alert email" taken as a request to send it via Gmail | Gemini app | My test in the Gemini app | In Dify the model has no tool, so it cannot happen; the same AI behaves differently depending on the platform |
+| Asked to write the alert e-mail, it asked for access to my Gmail to send it instead of writing it | Gemini app | My test in the Gemini app, outside Dify | Cannot happen in Dify, where the model has no tool and only writes text; the same AI behaves differently depending on where it runs |
 | Model called "Gemini 2.5" instead of Gemini 3.5 | Claude | My check | Corrected everywhere (PR #12) |
 | Said that PR #1 was not merged although it was | Claude | Checked on GitHub | Corrected |
 
@@ -172,7 +172,7 @@ Ce journal montre comment l'IA a été utilisée, testée et corrigée, pas seul
 | **Avancer pas à pas, citer les sources, ne pas halluciner.** | Ma première consigne à l'IA (3 nov.). Chaque jeu de données est cité avec son adresse ; tout ce que l'IA a cité de mémoire (définitions des causes du BTS) a été vérifié sur le site officiel. |
 | **Le code calcule, l'IA rédige, un humain valide.** | Tirée des premiers tests (3–5 nov.) : toutes les IA gardaient les chiffres donnés, mais toutes ajoutaient leurs propres affirmations. Depuis, l'IA ne calcule plus rien : elle reçoit un bloc DATA produit par le code. |
 | **Toute réponse d'IA se vérifie.** | Checklist humaine [`dify/verifier_reponse_IA.md`](../dify/verifier_reponse_IA.md) + contrôle automatique des chiffres dans le workflow + note automatique pour les tests des modèles. |
-| **L'IA n'agit jamais seule.** | Dans Dify, le modèle n'a aucun outil : il écrit un texte, des nœuds Code le vérifient, et un responsable décide. L'application Gemini a montré pourquoi : elle a voulu envoyer notre alerte par Gmail. |
+| **L'IA n'agit jamais seule.** | Dans Dify, le modèle n'a aucun outil : il ne peut qu'écrire un texte. Des nœuds Code vérifient ce texte, un nœud mail fixe l'envoie, et un responsable décide quoi faire. Pourquoi c'est important : quand j'ai collé notre prompt d'alerte dans l'application Gemini (hors Dify), Gemini n'a pas écrit l'alerte ; il a demandé l'accès à ma boîte Gmail pour envoyer le mail lui-même. |
 
 ## 2. Ingénierie du prompt : cinq versions et la raison de chaque changement
 
@@ -221,7 +221,7 @@ Aucun des 5 modèles n'invente de chiffre. **Gemini 3.5 reste le modèle de prod
 | Système aérien (41,7 %) désigné comme plus grande cause au lieu de Delta (48,3 %) | ChatGPT | Vérification de chaque affirmation dans les données | A conduit, avec les autres erreurs du tour, à la règle « le code calcule, l'IA rédige » |
 | Estimation intermédiaire « environ 54 % contrôlable » | Claude | Discussion du groupe : hypothèse invérifiable avec les données | Rejetée ; plus tard **mesurée** vol par vol (52,8 %) |
 | « 8,8 − 5,4 = 3,4 » alors que la fiche affichait +3,3 | Code (vu par l'IA pendant mon test des 4 étapes) | Relecture humaine (étape 4 de la méthode) | Le code affiche l'écart entre valeurs arrondies : la relecture a amélioré le code lui-même |
-| « Write a short alert email » pris pour une demande d'envoi par Gmail | Appli Gemini | Mon test dans l'application Gemini | Dans Dify, le modèle n'a aucun outil, donc impossible ; la même IA se comporte différemment selon la plateforme |
+| Au lieu d'écrire le mail d'alerte demandé, a demandé l'accès à ma boîte Gmail pour l'envoyer lui-même | Appli Gemini | Mon test dans l'application Gemini, hors Dify | Impossible dans Dify, où le modèle n'a aucun outil et ne fait qu'écrire ; la même IA ne se comporte pas pareil selon l'endroit où elle tourne |
 | Modèle appelé « Gemini 2.5 » au lieu de Gemini 3.5 | Claude | Ma vérification | Corrigé partout (PR #12) |
 | A dit que la PR #1 n'était pas fusionnée alors qu'elle l'était | Claude | Vérifié sur GitHub | Corrigé |
 
