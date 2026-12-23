@@ -61,4 +61,5 @@ Le workflow de mise à jour n'utilise aucun secret : le jeton `GITHUB_TOKEN` est
 - Les causes de retard sont déclarées par les compagnies ; un retard à plusieurs causes est réparti au prorata des minutes.
 - Le BTS ne couvre que les vols intérieurs américains.
 - La mise à jour dépend de la disponibilité des sites du BTS et de l'université de l'Iowa. Si l'un d'eux ne répond pas, le workflow échoue sans rien publier, et GitHub envoie un mail au propriétaire du dépôt.
+- Si une PR est fusionnée pendant la mise à jour (environ 2 h), le workflow reprend d'abord ses changements avant de publier. Les vols déjà téléchargés sont gardés même en cas d'échec, donc une relance est plus rapide.
 - GitHub met en pause les tâches planifiées d'un dépôt public resté 60 jours sans activité ; la mise à jour mensuelle devrait l'éviter. Sinon, les relancer depuis l'onglet Actions.

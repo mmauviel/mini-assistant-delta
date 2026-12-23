@@ -30,13 +30,20 @@ jobs:
       - name: Tests
         run: python -m pytest -q tests dify/tests
       - name: Reprendre les vols déjà téléchargés
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: data/bts
           key: bts-${{ github.run_id }}
           restore-keys: bts-
       - name: Télécharger et refaire les fichiers
         run: python -I src/mise_a_jour.py --data data --publie donnees
+      # Gardé même si une étape suivante échoue : une relance n'a pas à tout retélécharger (environ 2 h).
+      - name: Garder les vols téléchargés pour la prochaine fois
+        if: always() && hashFiles('data/bts/**') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/bts
+          key: bts-${{ github.run_id }}
       - name: Publier les fichiers pour Dify
         run: |
           git config user.name "github-actions[bot]"
@@ -46,5 +53,15 @@ jobs:
             echo "Pas de nouveau mois : rien à publier."
           else
             git commit -m "Données mises à jour : $(cat donnees/mise_a_jour.txt)"
-            git push
+            # Le téléchargement dure environ 2 h : si quelqu'un a fusionné une PR entre-temps,
+            # on reprend d'abord ses changements, puis on publie (3 essais).
+            for essai in 1 2 3; do
+              if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then
+                exit 0
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((essai * 15))
+            done
+            echo "::error::Publication impossible après 3 essais."
+            exit 1
           fi
