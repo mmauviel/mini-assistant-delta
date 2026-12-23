@@ -88,7 +88,7 @@ The Morning alert itself is not published: it starts on a scheduled trigger, and
 
 1. Download `dify/master/delta_flight_iq_master.yml` from the repository (**Download raw file** button on GitHub).
 2. Dify → **Studio** → **Import DSL file** (Importer un fichier DSL) → choose the file. If Dify reports an older DSL version, confirm: it updates it.
-3. Open the **Understand the question** node: choose the Gemini model you already use (the planned model is `gemini-2.5-flash`). Retries are already set to 10 × 5,000 ms, as in the other workflows.
+3. Open the **Understand the question** node: choose the same Gemini 3.5 model as in the other workflows (the exported file still names `gemini-2.5-flash` by default). Retries are already set to 10 × 5,000 ms, as in the other workflows.
 
 #### 4. Connect the two tools (the only links to make by hand)
 
@@ -218,7 +218,7 @@ On ne publie pas l'Alerte du matin elle-même : elle démarre sur un déclencheu
 
 1. Télécharger `dify/master/delta_flight_iq_master.yml` depuis le dépôt (bouton **Download raw file** sur GitHub).
 2. Dify → **Studio** → **Importer un fichier DSL** (Import DSL file) → choisir le fichier. Si Dify signale une version de DSL plus ancienne, confirmer : il la met à jour.
-3. Ouvrir le nœud **Understand the question** : choisir le modèle Gemini que tu utilises déjà (le modèle prévu est `gemini-2.5-flash`). Les réessais sont déjà réglés à 10 × 5 000 ms, comme dans les autres workflows.
+3. Ouvrir le nœud **Understand the question** : choisir le même modèle Gemini 3.5 que dans les autres workflows (le fichier exporté indique encore `gemini-2.5-flash` par défaut). Les réessais sont déjà réglés à 10 × 5 000 ms, comme dans les autres workflows.
 
 #### 4. Brancher les deux outils (les seules liaisons à faire à la main)
 
