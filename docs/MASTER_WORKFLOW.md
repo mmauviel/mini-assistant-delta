@@ -27,7 +27,7 @@ What is in the repository:
 
 | File | Role |
 | --- | --- |
-| `dify/master/delta_flight_iq_master.yml` | The Chatflow template to import into Dify (written by hand, with no key or address) |
+| `dify/master/delta_flight_iq_master.yml` | The Chatflow template to import into Dify (written by a script, with no key or address) |
 | `dify/master/construire_master.py` | The script that writes this template from the two files below |
 | `dify/noeud_code_routeur.py` | "Check and route" node: checks the airport and the month, chooses the workflow |
 | `dify/noeud_code_reponse.py` | "format" nodes: format what the tool returns for the chat (without today's weather when the briefing is about another month) |
@@ -157,7 +157,7 @@ Ce qui est dans le dépôt :
 
 | Fichier | Rôle |
 | --- | --- |
-| `dify/master/delta_flight_iq_master.yml` | Le modèle du Chatflow à importer dans Dify (écrit à la main, sans clé ni adresse) |
+| `dify/master/delta_flight_iq_master.yml` | Le modèle du Chatflow à importer dans Dify (écrit par un script, sans clé ni adresse) |
 | `dify/master/construire_master.py` | Le script qui écrit ce modèle à partir des deux fichiers ci-dessous |
 | `dify/noeud_code_routeur.py` | Nœud « Check and route » : vérifie l'aéroport et le mois, choisit le workflow |
 | `dify/noeud_code_reponse.py` | Nœuds « format » : mettent en forme ce que renvoie l'outil pour le chat (sans la météo du jour quand la fiche porte sur un autre mois) |

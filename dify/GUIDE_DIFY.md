@@ -21,7 +21,7 @@ Everything the manager sees (briefing, AI note, alerts, e-mails) comes out in **
 
 1. **The sending address.** Create a Gmail address reserved for the project (not your personal address). Turn on 2-step verification, then create an **app password** (Google account → Security → App passwords). Gmail refuses sending with the normal password.
 2. **The Email plugin.** Dify → **Plugins** → Marketplace → "Email" (publisher langgenius) → Install. In its authorisation: server `smtp.gmail.com`, port `587`, STARTTLS encryption, username = the project's Gmail address, password = the app password. This information stays in Dify, never on GitHub.
-3. **The model.** Dify → Settings → **Model Provider**: the Gemini key (free) or Claude key (paid). Choose the strongest available: Flash-Lite follows instructions poorly.
+3. **The model.** Dify → Settings → **Model Provider**: the Gemini key (free) or Claude key (paid). We use Gemini 3.5: our first prompt was too loose for it, so the current prompts were tightened after that test.
 
 ### 2. The data addresses
 
@@ -133,7 +133,7 @@ Tout ce que voit le manager (fiche, note de l'IA, alertes, mails) sort en **angl
 
 1. **Le mail d'envoi.** Créer une adresse Gmail réservée au projet (pas ton adresse personnelle). Activer la validation en deux étapes, puis créer un **mot de passe d'application** (compte Google → Sécurité → Mots de passe des applications). Gmail refuse les envois avec le mot de passe normal.
 2. **Le plugin Email.** Dify → **Plugins** → Marketplace → « Email » (éditeur langgenius) → Installer. Dans son autorisation : serveur `smtp.gmail.com`, port `587`, chiffrement STARTTLS, identifiant = l'adresse Gmail du projet, mot de passe = le mot de passe d'application. Ces informations restent dans Dify, jamais sur GitHub.
-3. **Le modèle.** Dify → Paramètres → **Model Provider** : la clé Gemini (gratuite) ou Claude (payante). Choisir le plus fort disponible : Flash-Lite suit mal les consignes.
+3. **Le modèle.** Dify → Paramètres → **Model Provider** : la clé Gemini (gratuite) ou Claude (payante). Nous utilisons Gemini 3.5 : notre premier prompt était trop vague pour lui, les prompts actuels ont donc été resserrés après ce test.
 
 ### 2. Les adresses des données
 
